@@ -163,6 +163,12 @@ th{font-weight:600;color:var(--ink-2)}
     <h2>Rekod anda</h2>
     <p class="hint">Butiran ini dikunci. Hubungi Unit Praktikum jika ada kesilapan.</p>
     <p class="hint" style="font-size:11.5px;opacity:.8">Data peribadi anda (nama, no. kad pengenalan, alamat, koordinat) digunakan hanya untuk penempatan praktikum di IPG Kampus Darulaman dan tidak dikongsi dengan pihak ketiga.</p>
+    <div id="bar-sesi" style="display:flex;align-items:center;gap:10px;background:#eaf3fb;border:1px solid #cfe2f3;border-radius:8px;padding:8px 12px;margin:10px 0">
+      <span style="font-size:12.5px">Sesi aktif: <b id="sesi-nama">—</b></span>
+      <span style="flex:1"></span>
+      <button class="btn-quiet" id="keluar-2" type="button" style="padding:5px 10px">Log keluar</button>
+    </div>
+
     <div class="ident">
       <div><span>Nama</span><b id="i-nama"></b></div>
       <div><span>No. kad pengenalan</span><b id="i-ic"></b></div>
@@ -571,6 +577,10 @@ function paparRekod(){
     msg.className="msg bad";
     msg.textContent="Tetingkap "+pelajar.komponen+" belum dibuka oleh Unit Praktikum. Cuba lagi apabila ia dibuka.";
   }
+  const bar=document.getElementById("bar-sesi");
+  if(bar){ bar.hidden=false; document.getElementById("sesi-nama").textContent=pelajar.nama||"—"; }
+  const k2=document.getElementById("keluar-2");
+  if(k2) k2.onclick=keluar;
   document.getElementById("i-nama").textContent=pelajar.nama||"—";
   document.getElementById("i-ic").textContent=pelajar.no_kad_pengenalan||"—";
   document.getElementById("i-angka").textContent=pelajar.no_angka_giliran||"—";
@@ -624,6 +634,9 @@ function masukBerjaya(token,matrik){
       const msg=document.getElementById("msg-masuk");
       msg.className="msg bad"; msg.textContent=gagal;
       hapusSesiP(); sesiP=null; pelajar=null;
+      document.getElementById("kad-identiti").hidden=true;
+      document.getElementById("kad-borang").hidden=true;
+      document.getElementById("bar-sesi").hidden=true;
     }
   });
 }
@@ -638,6 +651,7 @@ document.getElementById("btn-masuk-p").onclick=async()=>{
   try{
     const d=await api("pelajar_masuk",{matrik,kata_laluan:laluan});
     if(!d||d.ralat){
+      keluar();                       /* jangan tinggalkan rekod sesi lama di skrin */
       msg.className="msg bad";
       msg.textContent=(d&&d.ralat)||"Gagal log masuk.";
       if(d&&d.belum){ tajukTab("daftar"); document.getElementById("d-matrik").value=matrik; }
@@ -698,13 +712,15 @@ document.getElementById("btn-reset").onclick=async()=>{
   }catch(e){ msg.className="msg bad"; msg.textContent="Rangkaian gagal: "+e.message; }
 };
 
-document.getElementById("keluar").onclick=()=>{
+function keluar(){
   pelajar=null; hapusSesiP(); sesiP=null;
-  ["kad-identiti","kad-borang"].forEach(id=>document.getElementById(id).hidden=true);
-  document.getElementById("m-matrik").value="";
-  document.getElementById("m-laluan").value="";
-  document.getElementById("msg-masuk").textContent="";
-};
+  ["kad-identiti","kad-borang"].forEach(id=>{ const el=document.getElementById(id); if(el) el.hidden=true; });
+  const bs=document.getElementById("bar-sesi"); if(bs) bs.hidden=true;
+  const mm=document.getElementById("m-matrik"); if(mm) mm.value="";
+  const ml=document.getElementById("m-laluan"); if(ml) ml.value="";
+  const mg=document.getElementById("msg-masuk"); if(mg) mg.textContent="";
+}
+document.getElementById("keluar").onclick=keluar;
 
 document.getElementById("daerah").onchange=isiPilihan;
 
