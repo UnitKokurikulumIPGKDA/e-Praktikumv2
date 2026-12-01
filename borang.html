@@ -115,9 +115,9 @@ th{font-weight:600;color:var(--ink-2)}
 
     <div id="panel-masuk">
       <h2>Masuk dengan no. matrik</h2>
-      <p class="hint">No. matrik ialah 13 digit angka giliran anda (contoh 2022182440112).</p>
+      <p class="hint">Gunakan <b>no. matrik</b> anda (lajur <b>matrik</b> dalam pangkalan data), contoh <b>P22182008</b> — 9 hingga 13 aksara. No. angka giliran tidak diterima.</p>
       <div class="grid">
-        <label class="fld wide">No. matrik <input id="m-matrik" inputmode="numeric" maxlength="16" autocomplete="username" placeholder="2022182440112"></label>
+        <label class="fld">No. matrik <input id="m-matrik" maxlength="16" autocomplete="username" placeholder="P22182008"></label>
         <label class="fld wide">Kata laluan <input id="m-laluan" type="password" autocomplete="current-password" placeholder="••••••••"></label>
       </div>
       <div class="row">
@@ -131,7 +131,7 @@ th{font-weight:600;color:var(--ink-2)}
       <h2>Kali pertama — tetapkan kata laluan</h2>
       <p class="hint">Sahkan identiti anda dengan no. kad pengenalan. Kata laluan dan e-mel ini akan digunakan untuk log masuk dan pemulihan akaun.</p>
       <div class="grid">
-        <label class="fld wide">No. matrik <input id="d-matrik" inputmode="numeric" maxlength="16" placeholder="2022182440112"></label>
+        <label class="fld">No. matrik <input id="d-matrik" maxlength="16" placeholder="P22182008"></label>
         <label class="fld wide">No. kad pengenalan (12 digit) <input id="d-ic" inputmode="numeric" maxlength="14" placeholder="020518021000"></label>
         <label class="fld wide">E-mel <input id="d-emel" type="email" autocomplete="email" placeholder="nama@moe-dl.edu.my"></label>
         <label class="fld wide">Kata laluan baharu <input id="d-laluan" type="password" autocomplete="new-password" placeholder="minimum 8 aksara"></label>
@@ -145,7 +145,7 @@ th{font-weight:600;color:var(--ink-2)}
       <h2>Lupa kata laluan</h2>
       <p class="hint">Masukkan no. matrik. Kod 6 digit akan dihantar ke e-mel yang anda daftarkan dahulu.</p>
       <div class="grid">
-        <label class="fld wide">No. matrik <input id="l-matrik" inputmode="numeric" maxlength="16" placeholder="2022182440112"></label>
+        <label class="fld wide">No. matrik <input id="l-matrik" maxlength="16" placeholder="P22182008"></label>
       </div>
       <div class="row"><button class="btn" id="btn-hantar-kod">Hantar kod ke e-mel</button></div>
       <div id="kotak-reset" hidden style="margin-top:14px">
@@ -392,11 +392,7 @@ function statusUntuk(kod){
   const s=sekolah.find(x=>x.kod===kod)||{};
   const jenis=String(s.jenis||"").toUpperCase();
   const opsyenPelajar=String(pelajar.opsyen||"").toLowerCase();
-  const khas = opsyenPelajar.indexOf("khas")>=0;
-  if(!khas && jenis.indexOf("SJKC")>=0 && opsyenPelajar.indexOf("cina")<0)
-    return {boleh:false,sebab:"hanya opsyen Bahasa Cina"};
-  if(!khas && jenis.indexOf("SJKT")>=0 && opsyenPelajar.indexOf("tamil")<0)
-    return {boleh:false,sebab:"hanya opsyen Bahasa Tamil"};
+  /* semua sekolah menerima semua opsyen (SJKC/SJKT tidak lagi terhad) */
   let kuota=null, terisi=0, sekat=false;
   if(API){
     sekat=!!s.disekat;
@@ -645,7 +641,7 @@ document.getElementById("btn-masuk-p").onclick=async()=>{
   const msg=document.getElementById("msg-masuk");
   const matrik=document.getElementById("m-matrik").value.replace(/[^0-9]/g,"");
   const laluan=document.getElementById("m-laluan").value;
-  if(matrik.length<8){ msg.className="msg bad"; msg.textContent="Masukkan no. matrik yang betul (angka giliran)."; return; }
+  if(matrik.length<6){ msg.className="msg bad"; msg.textContent="Masukkan no. matrik yang betul (contoh P22182008)."; return; }
   if(!laluan){ msg.className="msg bad"; msg.textContent="Masukkan kata laluan."; return; }
   msg.className="msg"; msg.textContent="Menyemak…";
   try{

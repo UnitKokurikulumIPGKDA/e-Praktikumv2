@@ -620,16 +620,18 @@ function muat(){
   }catch(e){ /* data rosak — mula kosong */ }
 }
 function disekat(kod){ return state.sekat.includes(kod); }
-/* SJKC hanya untuk opsyen Bahasa Cina, SJKT hanya untuk Bahasa Tamil */
 function jenisSekolah(kod){
   const s=state.sekolah.find(x=>x.kod===kod);
   return s?String(s.jenis||"").toUpperCase():"";
 }
+/* Semua sekolah (SK, SJKC, SJKT) menerima SEMUA opsyen.
+   Tetapan boleh diubah: jika mahu hadkan semula, isi senarai di bawah. */
+const HAD_OPSYEN_SEKOLAH = { SJKC: null, SJKT: null };
 function opsyenDibenarkan(kod){
   const j=jenisSekolah(kod);
-  if(j.indexOf("SJKC")>=0) return ["Cina"];
-  if(j.indexOf("SJKT")>=0) return ["Tamil"];
-  return null;               // SK / SK KHAS: semua opsyen
+  if(j.indexOf("SJKC")>=0) return HAD_OPSYEN_SEKOLAH.SJKC;
+  if(j.indexOf("SJKT")>=0) return HAD_OPSYEN_SEKOLAH.SJKT;
+  return null;
 }
 function opsyenLayak(p, kod){
   const dibenar=opsyenDibenarkan(kod);
