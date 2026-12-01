@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal Pensyarah — Penempatan Praktikum IPDA</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--blue:#0b2f55;--blue-2:#1f6fb2;--blue-wash:#eaf3fb;--yellow:#f2b705;--ink:#16324f;--ink-2:#3d5a75;
+        --muted:#5a7185;--rule:#dbe4ec;--rule-2:#c9d6e2;--surface:#fff;--bg:#f5f8fb;--ok:#1c7c54;--ok-wash:#e7f6ef;
+        --bad:#c0392b;--bad-wash:#fdeeec;--warn:#9a6700;--warn-wash:#fff9e6;--r:10px}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.5}
+  header{background:var(--blue);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .mark{background:var(--yellow);color:var(--blue);font-weight:800;border-radius:8px;padding:5px 9px;letter-spacing:.5px}
+  header h1{font-size:15px;margin:0;font-weight:700}
+  header .sub{font-size:11.5px;opacity:.75}
+  .spacer{flex:1}
+  main{max-width:1100px;margin:0 auto;padding:22px 16px 70px}
+  .card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(11,47,85,.05)}
+  h2{font-size:15px;margin:0 0 10px}
+  label.fld{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink-2);min-width:0}
+  input,select{font:inherit;padding:8px 10px;border:1px solid var(--rule-2);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+  input:focus,select:focus{outline:none;border-color:var(--blue-2);box-shadow:0 0 0 3px var(--blue-wash)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 15px;font-weight:600;cursor:pointer}
+  .btn-quiet{background:#fff;color:var(--blue);border:1px solid var(--rule-2);border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{border-bottom:1px solid var(--rule);padding:8px;text-align:left;vertical-align:top}
+  th{background:#f0f5fa;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+  tr:hover td{background:#fbfdff}
+  .pill{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px}
+  .pill.ok{background:var(--ok-wash);color:var(--ok)} .pill.warn{background:var(--warn-wash);color:var(--warn)}
+  .msg{font-size:12.5px;margin-top:8px} .msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+  .help{font-size:11.5px;color:var(--muted)} .mono{font-family:ui-monospace,Consolas,monospace}
+  .pintu{max-width:420px;margin:8vh auto;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:26px;box-shadow:0 8px 26px rgba(11,47,85,.09)}
+  .pintu h2{font-size:18px;margin:0 0 4px}
+  .cip{font-size:11.5px;background:var(--blue-wash);border:1px solid #cfe2f3;border-radius:20px;padding:3px 9px;color:var(--blue)}
+  .ahli{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .kosong{padding:26px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <span class="mark">IPDA</span>
+  <div>
+    <h1>Portal Pensyarah — Seliaan Praktikum</h1>
+    <div class="sub" id="sub-header">IPG Kampus Darulaman</div>
+  </div>
+  <span class="spacer"></span>
+  <button class="btn-quiet" id="btn-keluar" hidden>Log keluar</button>
+</header>
+
+<main>
+  <div class="pintu" id="pintu">
+    <h2>Log masuk pensyarah</h2>
+    <p class="help">Gunakan e-mel IPG anda. Kata laluan lalai: <b>Ipda@2026</b>.</p>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
+      <label class="fld">E-mel <input type="email" id="emel" placeholder="nama@ipgkda.edu.my"></label>
+      <label class="fld">Kata laluan <input type="password" id="laluan" placeholder="••••••••"></label>
+      <button class="btn" id="btn-masuk">Masuk</button>
+      <p class="msg" id="msg-masuk"></p>
+    </div>
+  </div>
+
+  <div class="pintu" id="pintu-tukar" hidden>
+    <h2>Tukar kata laluan</h2>
+    <p class="help">Log masuk pertama — tetapkan kata laluan sendiri (minimum 8 aksara).</p>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
+      <label class="fld">Kata laluan semasa <input type="password" id="lwn-lama"></label>
+      <label class="fld">Kata laluan baharu <input type="password" id="lwn-baharu"></label>
+      <label class="fld">Ulang kata laluan baharu <input type="password" id="lwn-ulang"></label>
+      <button class="btn" id="btn-tukar">Simpan kata laluan</button>
+      <p class="msg" id="msg-tukar"></p>
+    </div>
+  </div>
+
+  <div id="papan" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <h2 id="tajuk" style="margin-bottom:2px">—</h2>
+          <div class="help" id="butiran">—</div>
+          <div class="ahli" id="cip-komponen"></div>
+        </div>
+        <div class="row" style="gap:8px">
+          <label class="fld" style="min-width:230px">Komponen
+            <select id="komponen"><option value="">Semua komponen</option></select>
+          </label>
+          <button class="btn-quiet" id="btn-csv">Muat turun CSV</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h2 style="margin:0">Pelajar seliaan saya</h2>
+        <label class="fld" style="min-width:220px">Cari nama
+          <input id="cari" placeholder="Taip nama pelajar">
+        </label>
+      </div>
+      <div style="overflow:auto;max-height:64vh">
+        <table id="tbl">
+          <thead><tr><th>Pelajar</th><th>Opsyen</th><th>Komponen</th><th>Sekolah</th><th>Jarak</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="kosong" id="kosong" hidden>Tiada pelajar dalam senarai seliaan anda.</div>
+      <p class="help" id="kira"></p>
+    </div>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script>
+const API = (window.KONFIG && window.KONFIG.API_URL) || "";
+const SESI = "pensyarah-sesi-v1";
+let sesi = null, data = null;
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+async function api(aksi, badan){
+  const token = (sesi && sesi.token) || "";
+  let url = API + "?aksi=" + encodeURIComponent(aksi);
+  if(token) url += "&token=" + encodeURIComponent(token);
+  if(badan && badan.email) url += "&email=" + encodeURIComponent(badan.email);
+  const opt = badan ? {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(Object.assign({aksi, token}, badan))} : {cache:"no-store"};
+  const r = await fetch(url, opt);
+  const t = await r.text();
+  let d;
+  try{ d = JSON.parse(t); }catch(e){ throw new Error("Respons tidak sah"); }
+  if(d && /^Sesi tamat/.test(String(d.ralat||""))){ keluar(); throw new Error(d.ralat); }
+  return d;
+}
+function simpanSesi(s){ sesi=s; try{ localStorage.setItem(SESI, JSON.stringify(s)); }catch(e){} }
+function keluar(){ sesi=null; localStorage.removeItem(SESI); $("papan").hidden=true; $("pintu").hidden=false; $("pintu-tukar").hidden=true; $("btn-keluar").hidden=true; }
+
+$("btn-masuk").onclick = async () => {
+  const m=$("msg-masuk"); m.className="msg"; m.textContent="Menyemak…";
+  const email=$("emel").value.trim().toLowerCase(), lwn=$("laluan").value;
+  if(!email||!lwn){ m.className="msg bad"; m.textContent="Isi e-mel dan kata laluan."; return; }
+  try{
+    const d = await api("pensyarah_masuk", {email, kata_laluan:lwn});
+    if(d.ralat){ m.className="msg bad"; m.textContent=d.ralat; return; }
+    simpanSesi({email, nama:d.pensyarah.nama, jawatan:d.pensyarah.jawatan, jabatan:d.jabatan, tukar_laluan:d.pensyarah.tukar_laluan, token:d.token||""});
+    if(String(d.pensyarah.tukar_laluan)==="ya"){ $("pintu").hidden=true; $("pintu-tukar").hidden=false; $("lwn-lama").value=lwn; }
+    else { m.textContent=""; buka(); }
+  }catch(e){ m.className="msg bad"; m.textContent="Gagal: "+e.message; }
+};
+$("btn-tukar").onclick = async () => {
+  const m=$("msg-tukar"); m.className="msg";
+  const baharu=$("lwn-baharu").value, ulang=$("lwn-ulang").value;
+  if(baharu.length<8){ m.className="msg bad"; m.textContent="Minimum 8 aksara."; return; }
+  if(baharu!==ulang){ m.className="msg bad"; m.textContent="Kata laluan tidak sama."; return; }
+  const d = await api("pensyarah_tukar_laluan", {email:sesi.email, lama:$("lwn-lama").value, baharu});
+  if(d.ralat){ m.className="msg bad"; m.textContent=d.ralat; return; }
+  sesi.tukar_laluan="tidak"; simpanSesi(sesi); m.className="msg ok"; m.textContent="Disimpan.";
+  $("pintu-tukar").hidden=true; buka();
+};
+$("btn-keluar").onclick = keluar;
+
+function buka(){
+  $("pintu").hidden=true; $("pintu-tukar").hidden=true; $("papan").hidden=false; $("btn-keluar").hidden=false;
+  $("sub-header").textContent = (sesi.nama||"") + " · IPG Kampus Darulaman";
+  muat();
+}
+async function muat(){
+  try{
+    data = await api("pensyarah_seliaan", {email:sesi.email, komponen:$("komponen").value||""});
+    if(data.ralat){ $("tajuk").textContent="Ralat"; $("butiran").textContent=data.ralat; return; }
+    $("tajuk").textContent = data.pensyarah.nama;
+    $("butiran").textContent = (data.pensyarah.jawatan||"PENSYARAH") + (data.jabatan?" · "+data.jabatan.nama:"") +
+      " · Kuota seliaan: " + (data.pensyarah.kuota||"∞") + " · Jumlah pelajar: " + data.senarai.length;
+    if(!$("komponen").dataset.isi){
+      $("komponen").innerHTML = `<option value="">Semua komponen</option>` +
+        (data.komponen||[]).map(k=>`<option value="${esc(k.komponen)}">${esc(k.komponen)} — ${k.bilangan} pelajar</option>`).join("");
+      $("komponen").dataset.isi="1";
+    }
+    $("cip-komponen").innerHTML = (data.komponen||[]).map(k=>`<span class="cip">${esc(k.komponen)} — ${k.bilangan}</span>`).join("");
+    lukis();
+  }catch(e){ $("butiran").textContent = "Gagal memuat: "+e.message; }
+}
+function lukis(){
+  const q = $("cari").value.trim().toLowerCase();
+  const senarai = (data.senarai||[]).filter(x=>!q || String(x.nama||"").toLowerCase().includes(q));
+  $("tbl").tBodies[0].innerHTML = senarai.map(x=>`<tr>
+    <td><b>${esc(x.nama)}</b><br><span class="help mono">${esc(x.matrik||"")} · ${esc(x.ic)}</span></td>
+    <td>${esc(x.opsyen)}</td>
+    <td>${esc(x.komponen)}</td>
+    <td>${x.sekolah_nama?esc(x.sekolah_nama)+'<br><span class="help mono">'+esc(x.sekolah)+'</span>':(x.sekolah?esc(x.sekolah):'<span class="pill warn">belum ditempatkan</span>')}</td>
+    <td>${x.jarak!=null?x.jarak+" km":"—"}</td>
+  </tr>`).join("");
+  $("kosong").hidden = senarai.length>0;
+  $("kira").textContent = senarai.length + " pelajar dipaparkan.";
+}
+$("cari").addEventListener("input", lukis);
+$("komponen").addEventListener("change", ()=>{ $("komponen").dataset.isi="1"; muat(); });
+
+$("btn-csv").onclick = () => {
+  const baris = [["nama","ic","matrik","opsyen","komponen","kod_sekolah","nama_sekolah","jarak_km"]];
+  (data.senarai||[]).forEach(x=>baris.push([x.nama,x.ic,x.matrik,x.opsyen,x.komponen,x.sekolah,x.sekolah_nama,x.jarak??""]));
+  const csv = baris.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const blob = new Blob(["\uFEFF"+csv], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "seliaan-" + (sesi.email||"pensyarah").replace(/[^a-z0-9]/gi,"_") + ".csv";
+  a.click();
+};
+
+(function(){ const s = (()=>{ try{ return JSON.parse(localStorage.getItem(SESI)||"null"); }catch(e){ return null; } })();
+  if(s && s.email && s.token){ sesi=s; if(String(s.tukar_laluan)==="ya"){ $("pintu").hidden=true; $("pintu-tukar").hidden=false; } else buka(); }
+})();
+</script>
+</body>
+</html>

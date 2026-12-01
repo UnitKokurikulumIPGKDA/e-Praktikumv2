@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Semakan Versi — e-Praktikum IPDA</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--blue:#0b2f55;--yellow:#f2b705;--ink:#16324f;--muted:#5a7185;--rule:#dbe4ec;--ok:#1c7c54;--okw:#e7f6ef;--bad:#c0392b;--badw:#fdeeec;--warn:#9a6700;--warnw:#fff9e6}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f5f8fb;color:var(--ink);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.5}
+  main{max-width:900px;margin:0 auto;padding:24px 16px 70px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+  .card{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border-bottom:1px solid var(--rule);padding:8px;text-align:left}
+  th{background:#f0f5fa;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
+  .pill.ok{background:var(--okw);color:var(--ok)} .pill.bad{background:var(--badw);color:var(--bad)}
+  .pill.warn{background:var(--warnw);color:var(--warn)}
+  .mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+  button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 15px;font-weight:600;cursor:pointer}
+  .msg{font-size:12.5px;margin-top:8px;color:var(--muted)}
+</style>
+</head>
+<body>
+<script src="config.js"></script>
+<main>
+  <h1>Semakan versi fail</h1>
+  <p class="sub">Halaman ini membandingkan saiz fail yang dimuatkan oleh pelayar anda dengan saiz pakej terkini. Klik semula selepas setiap muat naik (Ctrl+Shift+R).</p>
+
+  <div class="card">
+    <button id="btn-semak">Semak sekarang</button>
+    <span class="msg" id="status">—</span>
+  </div>
+
+  <div class="card">
+    <table id="tbl">
+      <thead><tr><th>Fail</th><th>Sepatutnya</th><th>Dimuatkan</th><th>Status</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 8px">Backend</h2>
+    <table id="tbl-api">
+      <thead><tr><th>Semakan</th><th>Keputusan</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+const JANGKA = {
+  "config.js": 4147,
+  "index.html": 6184,
+  "admin.html": 124562,
+  "jabatan.html": 23752,
+  "pensyarah.html": 12227,
+  "borang.html": 41686,
+  "sekolah.html": 17813,
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+async function saiz(semak) {
+  const url = semak + "?v=" + Date.now();
+  try {
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) return { ralat: "HTTP " + r.status };
+    const t = await r.blob();
+    return { saiz: t.size };
+  } catch (e) {
+    return { ralat: "gagal diambil" };
+  }
+}
+
+async function semakSemua() {
+  $("status").textContent = "Menyemak…";
+  const badan = $("tbl").tBodies[0];
+  badan.innerHTML = "";
+  let lulus = 0, gagal = 0;
+
+  for (const [nama, jangka] of Object.entries(JANGKA)) {
+    const h = await saiz(nama);
+    let status, kelas;
+    if (h.ralat) { status = h.ralat; kelas = "bad"; gagal++; }
+    else if (h.saiz === jangka) { status = "terkini"; kelas = "ok"; lulus++; }
+    else { status = h.saiz < jangka ? "versi lama" : "saiz berbeza"; kelas = "bad"; gagal++; }
+    badan.insertAdjacentHTML("beforeend",
+      `<tr><td class="mono">${esc(nama)}</td><td class="mono">${jangka}</td>` +
+      `<td class="mono">${h.ralat ? "—" : h.saiz}</td>` +
+      `<td><span class="pill ${kelas}">${esc(status)}</span></td></tr>`);
+  }
+
+  $("status").textContent = `${lulus} fail terkini, ${gagal} perlu dimuat naik semula.`;
+
+  // ---- backend ----
+  const api = (window.KONFIG && window.KONFIG.API_URL) || "";
+  const rows = [];
+  try {
+    const r = await fetch(api + "?aksi=komponen&v=" + Date.now(), { cache: "no-store" });
+    const d = await r.json();
+    const bil = Array.isArray(d) ? d.length : 0;
+    rows.push(["Aksi komponen", `<span class="pill ${bil ? "ok" : "bad"}">${bil ? "hidup (" + bil + " komponen)" : "tiada data"}</span>`]);
+  } catch (e) {
+    rows.push(["Aksi komponen", `<span class="pill bad">gagal</span>`]);
+  }
+  try {
+    const r = await fetch(api + "?aksi=roster&v=" + Date.now(), { cache: "no-store" });
+    const d = await r.json();
+    const terbuka = Array.isArray(d);
+    rows.push(["Roster berkunci", terbuka
+      ? `<span class="pill bad">TERBUKA — Code.gs belum dideploy</span>`
+      : `<span class="pill ok">terkunci</span>`]);
+  } catch (e) {
+    rows.push(["Roster berkunci", `<span class="pill warn">tidak dapat disemak</span>`]);
+  }
+  try {
+    const r = await fetch(api + "?aksi=betulkan_ic&v=" + Date.now(), { cache: "no-store" });
+    const d = await r.json();
+    rows.push(["Aksi betulkan_ic", d && (d.pelajar || d.ralat)
+      ? `<span class="pill ok">hidup</span>`
+      : `<span class="pill warn">tiada jawapan</span>`]);
+  } catch (e) {
+    rows.push(["Aksi betulkan_ic", `<span class="pill warn">tidak dapat disemak</span>`]);
+  }
+  $("tbl-api").tBodies[0].innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+}
+
+$("btn-semak").onclick = semakSemua;
+semakSemua();
+</script>
+</body>
+</html>
