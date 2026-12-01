@@ -662,8 +662,11 @@ document.getElementById("btn-daftar").onclick=async()=>{
   try{
     const d=await api("pelajar_daftar",{matrik,ic,emel,kata_laluan:l1});
     if(!d||d.ralat){ msg.className="msg bad"; msg.textContent=(d&&d.ralat)||"Gagal mendaftar."; return; }
-    msg.className="msg ok"; msg.textContent="Akaun diaktifkan.";
-    await masukBerjaya(d.token,matrik);
+    msg.className="msg ok";
+    const matrikSah=d.matrik||matrik;
+    msg.textContent="Akaun diaktifkan. No. matrik anda: "+matrikSah;
+    document.getElementById("m-matrik").value=matrikSah;
+    await masukBerjaya(d.token,matrikSah);
   }catch(e){ msg.className="msg bad"; msg.textContent="Rangkaian gagal: "+e.message; }
 };
 
