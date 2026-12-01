@@ -376,12 +376,18 @@ td select{max-width:330px}
           <span class="spacer"></span>
           <label class="fld" style="max-width:230px">Skop penetapan
             <select id="skop-tetap">
-              <option value="semua">Semua pelajar</option>
-              <option value="belum">Belum ditempatkan sahaja</option>
-              <option value="memilih">Hanya yang sudah memilih</option>
+              <option value="memilih" selected>Hanya yang sudah memilih</option>
+              <option value="belum">Belum ditempatkan (yang sudah memilih)</option>
+              <option value="semua">Semua yang sudah memilih</option>
               <option value="daerah">Ikut daerah penapis</option>
             </select>
+            <span class="help" style="display:block;margin-top:4px">Pelajar yang belum menghantar pilihan <b>tidak akan ditempatkan</b>.</span>
           </label>
+          <label class="fld" style="flex-direction:row;align-items:center;gap:7px;max-width:280px;font-size:12.5px">
+            <input type="checkbox" id="auto-tetap" style="width:auto">
+            Auto-penetapan (pelajar baharu)
+          </label>
+          <button class="btn-quiet" id="btn-auto-layan" type="button" style="align-self:end">Auto pelayan (15 min): —</button>
           <span class="stat" id="stat-penetapan"></span>
         </div>
         <p class="err" id="penetapan-err"></p>
@@ -956,6 +962,7 @@ function tetapkanAuto(){
   const skop=(document.getElementById("skop-tetap")||{}).value||"semua";
   const daerahSkop=nilai("filter-daerah");
   const dalamSkop=p=>{
+    if(!pilihan(p).length) return false;              // wajib sudah memohon
     if(skop==="belum" && p.sekolah) return false;
     if(skop==="memilih" && !pilihan(p).length) return false;
     if(skop==="daerah" && daerahSkop && daerahPelajar(p)!==daerahSkop) return false;
@@ -2318,6 +2325,31 @@ function pasang(){
   document.getElementById("btn-kunci-semua").onclick=()=>setKunci(true);
   document.getElementById("btn-buka-kunci").onclick=()=>setKunci(false);
   document.getElementById("skop-tetap").onchange=()=>{};
+  const btnLayan=document.getElementById("btn-auto-layan");
+  if(btnLayan){
+    btnLayan.onclick=async()=>{
+      btnLayan.disabled=true;
+      const aktif = !(btnLayan.dataset.aktif==="1");
+      try{
+        const r=await fetch(uaksi("auto_layan"),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+          body:JSON.stringify({aksi:"auto_layan", aktif: aktif?"ya":"tidak"})}).then(x=>x.json());
+        if(r && r.ralat){ btnLayan.textContent="ralat: "+r.ralat; }
+        else {
+          btnLayan.dataset.aktif = (r&&r.aktif)?"1":"0";
+          btnLayan.textContent="Auto pelayan (15 min): "+((r&&r.aktif)?"HIDUP":"MATI");
+        }
+      }catch(e){ btnLayan.textContent="gagal: "+e.message; }
+      btnLayan.disabled=false;
+    };
+  }
+  const autoEl=document.getElementById("auto-tetap");
+  if(autoEl){
+    try{ autoEl.checked=localStorage.getItem("praktikum.auto")==="1"; }catch(e){}
+    autoEl.onchange=()=>{
+      try{ localStorage.setItem("praktikum.auto", autoEl.checked?"1":"0"); }catch(e){}
+      if(autoEl.checked){ autoPenetapan(false); }
+    };
+  }
   document.getElementById("btn-clear-penempatan").onclick=()=>{
     state.pelajar.forEach(p=>{p.sekolah=null;p.jarak=null;p.manual=false;p.status="";p.kumpulan="";});
     simpan(); render();
@@ -2402,6 +2434,27 @@ tunjukApp(sesiSah());
 })();
 /* segerak sendiri dari pangkalan data: sekali semasa buka, kemudian setiap 60 saat.
    Penempatan dan kunci dibaca SELEPAS senarai pelajar siap dimuatkan. */
+function calonAuto(){
+  return (state.pelajar||[]).filter(p=>pilihan(p).length && !p.sekolah && !p.kunci && !p.manual);
+}
+let autoSedangJalan=false;
+async function autoPenetapan(senyap){
+  if(autoSedangJalan) return;
+  const el=document.getElementById("auto-tetap");
+  if(!el || !el.checked) return;
+  const calon=calonAuto();
+  if(!calon.length) return;
+  autoSedangJalan=true;
+  const skopEl=document.getElementById("skop-tetap");
+  const asal=skopEl.value;
+  try{
+    skopEl.value="belum";                       // hanya yang belum ditempatkan
+    tetapkanAuto();
+    if(!senyap) toast(calon.length+" pelajar baharu ditempatkan secara automatik.");
+  }catch(e){ /* diam */ }
+  finally{ skopEl.value=asal; autoSedangJalan=false; }
+}
+
 async function segerakPenuh(senyap){
   await segerakPelajar(senyap);
   if(tandatanganPenempatan()===tandatanganTerakhir){
@@ -2412,6 +2465,7 @@ async function segerakPenuh(senyap){
   await muatTetingkap(senyap);
   await muatPermintaan();
   tandatanganTerakhir=tandatanganPenempatan();
+  autoPenetapan(senyap);
 }
 segerakPenuh(true);
 setInterval(()=>{
