@@ -400,7 +400,7 @@ td select{max-width:330px}
             <button class="btn-quiet" id="btn-berubah-kunci">Kekalkan penempatan sedia ada</button>
           </div>
         </div>
-        <p class="help">Keutamaan penetapan: <b>1)</b> permintaan sekolah (opsyen yang diminta sahaja) → <b>2)</b> permintaan pelajar (pilihan 1, 2, 3) → <b>3)</b> kekalkan kumpulan kongsi kenderaan bersama → <b>4)</b> sekolah terdekat. Sekolah yang tidak menghantar permintaan menerima baki pelajar secara rawak.</p>
+        <p class="help">Keutamaan penetapan: <b>1)</b> permintaan pelajar (pilihan 1 → 2 → 3) → <b>2)</b> kekalkan kumpulan kongsi kenderaan bersama → <b>3)</b> sekolah terdekat. Permintaan sekolah (opsyen yang diminta sahaja) <b>tidak</b> diberi keutamaan automatik — ia disusun secara manual oleh Unit Praktikum. Pelajar yang tiada ruang dalam pilihan 1–3 dibiarkan tanpa sekolah untuk tindakan manual.</p>
       </div>
       <div class="card">
         <div class="row">
@@ -880,13 +880,9 @@ function sekolahTerlarang(p){
   }
   return set;
 }
-function bolehKumpulan(g, kod, beban, fasa){
+function bolehKumpulan(g, kod, beban){
   if(disekat(kod)) return false;
-  if(!g.ahli.every(p=>opsyenLayak(p,kod))) return false;   // SJKC/SJKT terhad kepada opsyen tertentu
-  const ada=adaPermintaan(kod, g.ahli[0].komponen);
-  const gunaTapisPermintaan=adaManaPermintaan();           // hanya tapis jika ADA data permintaan
-  if(gunaTapisPermintaan && fasa==="permintaan" && !ada) return false;   // pas permintaan: sekolah yang meminta sahaja
-  if(gunaTapisPermintaan && fasa==="rawak" && ada) return false;         // pas rawak: sekolah tanpa permintaan sahaja
+  if(!g.ahli.every(p=>opsyenLayak(p,kod))) return false;
   const tally={};
   for(const p of g.ahli){
     if(sekolahTerlarang(p).has(kod)) return false;
@@ -988,24 +984,19 @@ function tetapkanAuto(){
     if(!g.cukup){
       // kapasiti kenderaan tidak mencukupi — tempatkan individu, tanda
       pecah.push(g.label);
-      for(const p of g.ahli){ if(!p.manual&&!p.kunci) tempatIndividu(p, beban, "kapasiti", "permintaan"); }
+      for(const p of g.ahli){ if(!p.manual&&!p.kunci) tempatIndividu(p, beban, "kapasiti"); }
       continue;
     }
 
     let pilih=null, statusKumpulan="";
     for(const c of calonPilihan(g)){
-      if(bolehKumpulan(g,c.kod,beban,"permintaan")){ pilih=c; statusKumpulan="ok"; break; }
-    }
-    if(!pilih){
-      for(const c of calonSemua(g)){
-        if(bolehKumpulan(g,c.kod,beban,"permintaan")){ pilih=c; statusKumpulan="luar"; break; }
-      }
+      if(bolehKumpulan(g,c.kod,beban)){ pilih=c; statusKumpulan="ok"; break; }
     }
     if(!pilih){
       // tiada sekolah yang boleh menampung seluruh kumpulan (kuota/opsyen) —
       // pecahkan kumpulan, tempatkan setiap ahli mengikut pilihannya sendiri
-      pecah.push(g.label+" (kuota tidak cukup untuk "+g.ahli.length+" ahli)");
-      for(const p of g.ahli){ if(!p.manual&&!p.kunci && dalamSkop(p)) tempatIndividu(p, beban, "luar", "permintaan"); }
+      if(g.ahli.length>1) pecah.push(g.label+" (kuota tidak cukup untuk "+g.ahli.length+" ahli)");
+      for(const p of g.ahli){ if(!p.manual&&!p.kunci && dalamSkop(p)) tempatIndividu(p, beban, "luar"); }
       continue;
     }
     for(const p of g.ahli){
@@ -1022,24 +1013,16 @@ function tetapkanAuto(){
       beban[k]=(beban[k]||0)+1;
     }
   }
-  // pas 2: pelajar belum ditempatkan → sekolah TANPA permintaan, rawak tanpa mengikut opsyen
+  /* Tiada penempatan di luar pilihan pelajar.
+     Pelajar yang tiada ruang dalam pilihan 1–3 dibiarkan tanpa sekolah (status "gagal")
+     dan diselesaikan secara MANUAL oleh Unit Praktikum. */
   let rawak=0;
-  const acak=(arr)=>arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-  for(const p of acak(state.pelajar.filter(p=>!p.manual && !p.kunci && !p.sekolah && dalamSkop(p)))){
-    for(const s of acak(state.sekolah)){
-      if(disekat(s.kod) || adaPermintaan(s.kod, p.komponen)) continue;
-      if(!opsyenLayak(p,s.kod)) continue;              // SJKC/SJKT kekal terhad kepada bahasa
-      if(sekolahTerlarang(p).has(s.kod)) continue;
-      const k=kunci(p,s.kod);
-      if((beban[k]||0) >= kuotaSel(s.kod, p.opsyen, p.komponen)) continue;
-      p.sekolah=s.kod; p.jarak=+jarakKm(p,s).toFixed(2); p.status="rawak";
-      beban[k]=(beban[k]||0)+1; rawak++; break;
-    }
-  }
+  const takDapat=state.pelajar.filter(p=>!p.manual && !p.kunci && !p.sekolah && dalamSkop(p));
+  takDapat.forEach(p=>{ p.status="gagal"; });
   simpan(); render();
 
   const nota=[];
-  if(rawak) nota.push(rawak+" pelajar ditempatkan secara rawak di sekolah tanpa permintaan");
+  if(takDapat.length) nota.push(takDapat.length+" pelajar tiada ruang dalam pilihan 1–3 (perlu tindakan manual)");
   if(gagal.length) nota.push(gagal.length+" kumpulan tidak dapat ditempatkan: "+gagal.slice(0,5).join(", "));
   if(pecah.length) nota.push(pecah.length+" kumpulan dipecahkan (kapasiti kenderaan tidak cukup): "+pecah.join(", "));
   if(nota.length) err.textContent=nota.join(" · ");
@@ -1081,27 +1064,18 @@ function senaraiPilihanBerubah(){
     return tPil>0 && tPil>tTap;
   });
 }
-function tempatIndividu(p, beban, sebab, fasa){
-  /* keutamaan: pilihan pelajar (1→3), kemudian sekolah terdekat */
-  const pilih=pilihan(p).map(kod=>state.sekolah.find(s=>s.kod===kod)).filter(Boolean);
-  const lain=state.sekolah
-    .filter(s=>!pilih.some(x=>x.kod===s.kod))
-    .map(s=>({s, km:jarakKm(p,s)||99}))
-    .sort((a,b)=>a.km-b.km)
-    .map(x=>x.s);
-  const calon=[...pilih, ...lain];
-  for(const s of calon){
+function tempatIndividu(p, beban, sebab){
+  /* HANYA sekolah dalam pilihan pelajar, ikut susunan pilihan 1 → 3 */
+  const senarai=pilihan(p).map(kod=>state.sekolah.find(s=>s.kod===kod)).filter(Boolean);
+  for(const s of senarai){
     if(disekat(s.kod)) continue;
     if(!opsyenLayak(p,s.kod)) continue;
     if(sekolahTerlarang(p).has(s.kod)) continue;
-    const ada=adaPermintaan(s.kod, p.komponen);
-    if(fasa==="permintaan" && !ada) continue;
-    if(fasa==="rawak" && ada) continue;
     const k=kunci(p,s.kod);
     if((beban[k]||0) < kuotaSel(s.kod, p.opsyen, p.komponen)){
       p.sekolah=s.kod; p.jarak=+jarakKm(p,s).toFixed(2);
       p.dikemas=new Date().toISOString();
-      p.status = sebab==="kapasiti" ? "kapasiti" : "luar";
+      p.status = "ok";
       beban[k]=(beban[k]||0)+1;
       return true;
     }
