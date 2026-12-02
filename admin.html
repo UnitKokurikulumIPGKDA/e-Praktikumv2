@@ -280,7 +280,7 @@ td select{max-width:330px}
       <div class="view-head">
         <div>
           <h1>Pelajar</h1>
-          <p>130 pelajar PISMP 2022 daripada senarai pensyarah penyelia. Pelajar log masuk ke borang dengan no. kad pengenalan untuk memilih sekolah.</p>
+          <p>128 pelajar PISMP 2022 daripada senarai pensyarah penyelia. Pelajar log masuk dengan no. matrik dan kata laluan sendiri untuk memilih sekolah.</p>
         </div>
       </div>
       <div class="card">
@@ -694,6 +694,9 @@ function kuotaSel(kod, opsyen, komponen){
 function kuotaKhas(kod, opsyen, komponen){ return larasKuota(kod, opsyen, komponen); }
 
 /* ---------- utiliti ---------- */
+/* Lokasi asas apabila pelajar tiada alamat/koordinat — IPG Kampus Darulaman */
+const LOKASI_ASAS={lat:6.2434879, lon:100.4326264, nama:"IPG Kampus Darulaman"};
+
 function jarakKm(a,b){
   if(!a || !b || a.lat==null || b.lat==null || a.lon==null || b.lon==null) return null;
   const R=6371, r=x=>x*Math.PI/180;
@@ -951,8 +954,11 @@ function tetapkanAuto(){
   err.textContent="";
   if(!state.sekolah.length) return err.textContent="Muat data sekolah dahulu.";
   if(!state.pelajar.length) return err.textContent="Muat data pelajar dahulu.";
+  /* Pelajar tanpa alamat/koordinat tetap boleh ditempatkan:
+     jarak dikira daripada lokasi asas IPG Kampus Darulaman. */
+  const asas=state.lokasiAsas||LOKASI_ASAS;
   const tanpa=state.pelajar.filter(p=>p.lat==null||p.lon==null);
-  if(tanpa.length) return err.textContent=tanpa.length+" pelajar tiada koordinat. Geokod alamat mereka dahulu.";
+  tanpa.forEach(p=>{ p.lat=Number(asas.lat); p.lon=Number(asas.lon); p.lokasi_asas=true; });
 
   simpanUndo("jalankan penetapan");
   const skop=(document.getElementById("skop-tetap")||{}).value||"semua";
@@ -1023,6 +1029,7 @@ function tetapkanAuto(){
 
   const nota=[];
   if(takDapat.length) nota.push(takDapat.length+" pelajar tiada ruang dalam pilihan 1–3 (perlu tindakan manual)");
+  if(tanpa.length) nota.push(tanpa.length+" pelajar tiada alamat — jarak dikira dari "+asas.nama);
   if(gagal.length) nota.push(gagal.length+" kumpulan tidak dapat ditempatkan: "+gagal.slice(0,5).join(", "));
   if(pecah.length) nota.push(pecah.length+" kumpulan dipecahkan (kapasiti kenderaan tidak cukup): "+pecah.join(", "));
   if(nota.length) err.textContent=nota.join(" · ");
