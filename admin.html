@@ -176,6 +176,23 @@ td select{max-width:330px}
 .pem-sekolah .pem-jumlah{font-weight:600;color:var(--muted);font-size:11.5px}
 .fld[hidden]{display:none}
 
+/* ---- import pemantau secara pukal ---- */
+.pem-import{display:flex;flex-direction:column;gap:10px;max-width:100%}
+.pem-import .help{margin:0}
+.pem-import a.btn-quiet{display:inline-block;text-decoration:none}
+.pem-import input[type=file]{
+  display:block;width:100%;max-width:100%;box-sizing:border-box;
+  font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--rule-2);
+  border-radius:var(--r-input);background:var(--surface);color:var(--ink)
+}
+.pem-import input[type=file]:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-wash);outline:none}
+.pem-import .fld{flex:1 1 220px;max-width:100%}
+.pem-import-jadual{overflow:auto;max-width:100%;width:100%;box-sizing:border-box;margin-top:10px}
+.pem-import-jadual[hidden]{display:none}
+.pem-import-jadual table{width:100%;max-width:100%;box-sizing:border-box;table-layout:fixed}
+.pem-import-jadual th,.pem-import-jadual td{box-sizing:border-box;overflow-wrap:anywhere}
+.pem-import-jadual th:first-child,.pem-import-jadual td:first-child{width:64px}
+
 @media (max-width:900px){
   .shell{grid-template-columns:1fr}
   .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule);padding:14px}
@@ -697,6 +714,34 @@ td select{max-width:330px}
           <p class="err" id="pem-ralat"></p>
           <p class="help" id="pem-mesej"></p>
         </form>
+      </div>
+
+      <div class="card" id="pem-kad-import">
+        <h2>Import pemantau secara pukal</h2>
+        <div class="pem-import">
+          <p class="help">Muat turun templat Excel, isi maklumat pemantau, padam dua baris CONTOH, kemudian simpan semula sebagai <b>CSV UTF-8</b>. Pilih fail CSV itu di bawah dan tekan <b>Import pemantau</b>.</p>
+          <div class="row">
+            <a class="btn-quiet" id="pem-muat-templat" href="templat-pemantau.xlsx" download>Muat turun templat Excel</a>
+            <span class="spacer"></span>
+            <span class="stat" id="pem-import-status">—</span>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <label class="fld" for="pem-fail-csv">Fail CSV pemantau
+              <input type="file" id="pem-fail-csv" accept=".csv" aria-describedby="pem-nota-import">
+            </label>
+            <button class="btn" type="button" id="pem-import">Import pemantau</button>
+          </div>
+          <p class="help" id="pem-nota-import">Hanya fail <b>.csv</b> diterima. Jika Excel bertanya semasa menyimpan, pilih helaian <b>Pemantau</b> sahaja dan jenis <b>CSV UTF-8 (Comma delimited)</b>.</p>
+          <p class="err" id="pem-import-ralat"></p>
+          <p class="help" id="pem-import-mesej"></p>
+          <div class="pem-import-jadual" id="pem-import-bekas" hidden>
+            <p class="help" style="margin:0 0 6px">Baris yang ditolak</p>
+            <table id="pem-import-ditolak">
+              <thead><tr><th>Baris</th><th>IC</th><th>Nama</th><th>Sebab</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
       <div class="card">
@@ -1754,6 +1799,73 @@ async function agihSekolahPemantau(){
     if(btn){ btn.disabled = false; btn.textContent = "Agih semula sekolah"; }
   }
 }
+/* ---- import pemantau secara pukal (aksi pemantau_import) ---- */
+/* Fail CSV dibaca dalam pelayar (FileReader) dan dihantar dengan pembantu HTTP yang SAMA seperti
+   pemantau_simpan (pemHantar → uaksi + KUNCI_ADMIN). Jangan tulis alamat API di sini. */
+function pemImportRalat(teks){
+  const el = document.getElementById("pem-import-ralat");
+  if(el) el.textContent = teks || "";
+}
+function pemImportMesej(teks){
+  const el = document.getElementById("pem-import-mesej");
+  if(!el) return;
+  el.textContent = teks || "";
+  el.style.color = teks ? "var(--ok)" : "";
+}
+function pemImportDitolak(senarai){
+  const rows = Array.isArray(senarai) ? senarai : [];
+  const tb = document.querySelector("#pem-import-ditolak tbody");
+  const bekas = document.getElementById("pem-import-bekas");
+  if(!tb || !bekas) return;
+  tb.innerHTML = rows.map(x => `<tr>
+    <td>${esc(x.baris)}</td><td>${esc(x.ic)}</td><td>${esc(x.nama)}</td><td>${esc(x.sebab)}</td></tr>`).join("")
+    || `<tr><td colspan="4" style="color:var(--muted)">Tiada baris yang ditolak.</td></tr>`;
+  bekas.hidden = false;
+}
+function bacaFailTeks(f){
+  return new Promise((selesai, gagal) => {
+    const r = new FileReader();
+    r.onload = () => selesai(String(r.result == null ? "" : r.result));
+    r.onerror = () => gagal(new Error("Fail tidak dapat dibaca."));
+    r.readAsText(f, "utf-8");
+  });
+}
+async function importPemantau(){
+  const input = document.getElementById("pem-fail-csv");
+  const btn = document.getElementById("pem-import");
+  pemImportRalat("");
+  pemImportMesej("");
+  const f = input && input.files && input.files[0];
+  if(!f) return pemImportRalat("Pilih fail CSV terlebih dahulu.");
+  if(!/\.csv$/i.test(f.name || "")) return pemImportRalat("Fail mesti berformat .csv (CSV UTF-8).");
+  if(btn){ btn.disabled = true; btn.textContent = "Mengimport…"; }
+  pemStatus("pem-import-status", "Mengimport " + f.name + "…", false);
+  try{
+    let teks = await bacaFailTeks(f);
+    if(teks.charCodeAt(0) === 0xFEFF) teks = teks.slice(1);      /* BOM daripada Excel */
+    if(!teks.trim()) throw new Error("Fail CSV kosong");
+    const d = await pemHantar("pemantau_import", {csv: teks});
+    if(!d || typeof d !== "object") throw new Error("Jawapan pelayan tidak sah.");
+    pemImportDitolak(d.ditolak);                                  /* baris ditolak (jika ada) */
+    if(d.ralat) return pemImportRalat(String(d.ralat));            /* gaya ralat sedia ada (.err) */
+    if(!d.ok) throw new Error("Import tidak berjaya.");
+    const kira = v => Number.isFinite(Number(v)) ? Number(v) : 0;
+    const diimport = kira(d.diimport), dikemas = kira(d.dikemas);
+    const bilTolak = Array.isArray(d.ditolak) ? d.ditolak.length : 0;
+    let mesej = diimport + " diimport, " + dikemas + " dikemas kini.";
+    if(bilTolak) mesej += " " + bilTolak + " baris ditolak (lihat jadual di bawah).";
+    pemImportMesej(mesej);
+    pemStatus("pem-import-status", "Selesai " + new Date().toLocaleTimeString("ms-MY", {hour:"2-digit", minute:"2-digit"}), false);
+    if(input) input.value = "";
+    await muatSenaraiPemantau();
+    await muatPapanPemantau();
+  }catch(e){
+    pemImportRalat("Import gagal: " + pemSebab(e) + ".");
+    pemStatus("pem-import-status", "Import gagal", true);
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = "Import pemantau"; }
+  }
+}
 async function bukaTabPemantau(){
   await pastikanSekolahPemantau();
   lukisSekolahPemantau();
@@ -1762,7 +1874,7 @@ async function bukaTabPemantau(){
 }
 pemBorangKosong();
 
-const VERSI_ADMIN = "2026.12.10-1";   /* mesti sama dengan VERSI dalam config.js / Code.gs */
+const VERSI_ADMIN = "2026.12.10-3";   /* mesti sama dengan VERSI dalam config.js / Code.gs */
 
 function capVersi(){
   const el = document.getElementById("cap-versi");
@@ -2678,6 +2790,8 @@ function pasang(){
   document.getElementById("pem-muat").onclick = muatSenaraiPemantau;
   document.getElementById("pem-muat-papan").onclick = muatPapanPemantau;
   document.getElementById("pem-agih").onclick = agihSekolahPemantau;
+  document.getElementById("pem-import").onclick = importPemantau;
+  document.getElementById("pem-fail-csv").onchange = () => { pemImportRalat(""); pemImportMesej(""); };
   document.getElementById("pem-cari").oninput = lukisSenaraiPemantau;
   document.getElementById("pem-tbl").onclick = e => {
     const s = e.target.closest("[data-pem-sunting]"), h = e.target.closest("[data-pem-padam]");

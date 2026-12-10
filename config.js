@@ -8,7 +8,7 @@
   window.KONFIG = {
     API_URL: tempatan ? API_TEMPATAN : API_ONLINE,
     /* VERSI mesti sama dengan VERSI dalam apps-script/Code.gs dan server.js */
-    VERSI: "2026.12.10-1",
+    VERSI: "2026.12.10-3",
     KUNCI: KUNCI,
     GEO_RADIUS_M: 300,
     MOD: tempatan ? "tempatan" : (API_ONLINE ? "online" : "csv"),
