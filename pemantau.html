@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal Pemantau — Pemantauan Praktikum</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--blue:#0b2f55;--blue-2:#1f6fb2;--blue-wash:#eaf3fb;--yellow:#f2b705;--ink:#16324f;--ink-2:#3d5a75;
+        --muted:#5a7185;--rule:#dbe4ec;--rule-2:#c9d6e2;--surface:#fff;--bg:#f5f8fb;--ok:#1c7c54;--ok-wash:#e7f6ef;
+        --bad:#c0392b;--bad-wash:#fdeeec;--warn:#9a6700;--warn-wash:#fff9e6;--r:10px;--garis:#8098ac}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.5}
+  header.portal{background:var(--blue);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .mark{background:var(--yellow);color:var(--blue);font-weight:800;border-radius:8px;padding:5px 9px;letter-spacing:.5px}
+  header h1{font-size:15px;margin:0;font-weight:700}
+  header .sub{font-size:11.5px;opacity:.75}
+  .spacer{flex:1}
+  main{max-width:1200px;margin:0 auto;padding:18px 16px 70px}
+  .card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(11,47,85,.05)}
+  h2{font-size:15px;margin:0 0 10px}
+  label.fld{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink-2);min-width:0}
+  input,select{font:inherit;padding:8px 10px;border:1px solid var(--rule-2);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue-2);box-shadow:0 0 0 3px var(--blue-wash)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 15px;font-weight:600;cursor:pointer;font:inherit;font-weight:600}
+  .btn:hover{background:#0e3c6b}
+  .btn-quiet{background:#fff;color:var(--blue);border:1px solid var(--rule-2);border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;font:inherit;font-weight:600}
+  .btn-quiet:hover{border-color:var(--blue-2)}
+  .pill{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px}
+  .pill.ok{background:var(--ok-wash);color:var(--ok)} .pill.warn{background:var(--warn-wash);color:var(--warn)}
+  .pill.a2{background:var(--blue-wash);color:var(--blue)}
+  .msg{font-size:12.5px;margin-top:8px} .msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+  .help{font-size:11.5px;color:var(--muted)} .mono{font-family:ui-monospace,Consolas,monospace}
+  .pintu{max-width:420px;margin:8vh auto;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:26px;box-shadow:0 8px 26px rgba(11,47,85,.09)}
+  .pintu h2{font-size:18px;margin:0 0 4px}
+  .cip{font-size:10.5px;background:var(--blue-wash);border:1px solid #cfe2f3;border-radius:20px;padding:2px 8px;color:var(--blue);font-weight:700}
+  .kosong{padding:18px;text-align:center;color:var(--muted);font-size:12.5px}
+
+  /* ---------- susun atur dua lajur ---------- */
+  .susun{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:960px){.susun{grid-template-columns:minmax(0,1fr)}.sisi{position:static!important;max-height:none!important}}
+  .sisi{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;padding-right:2px}
+  .jadual-skrol{overflow-x:auto;margin-top:6px}
+  .jadual-skrol table.dok{margin-top:0}
+  .sek{margin:0 0 14px}
+  .sek h3{margin:0 0 2px;font-size:12.5px;line-height:1.35;display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
+  .sek h3 .kod{font-size:10.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+  .murid{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--rule);border-radius:9px;padding:8px 10px;margin-top:7px;cursor:pointer}
+  .murid:hover{border-color:var(--blue-2);background:#fbfdff}
+  .murid.aktif{border-color:var(--blue);background:#f4f9ff;box-shadow:0 0 0 3px var(--blue-wash)}
+  .murid b{display:block;font-size:12.5px;line-height:1.3}
+  .murid .meta{display:block;font-size:11px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+  .murid .op{display:block;font-size:11.5px;color:var(--ink-2);margin:2px 0 4px}
+
+  /* ---------- borang ---------- */
+  .borang{background:#fff;border:1px solid var(--rule);border-radius:var(--r);padding:20px 22px 26px;box-shadow:0 1px 2px rgba(11,47,85,.05)}
+  .alat{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+  .alat .tajuk-alat{font-weight:700;font-size:13.5px}
+  /* Kepala borang: susun atur sama dengan Lampiran A-1 / A-2 buku panduan */
+  .kepala-dok{margin-bottom:8px}
+  .kepala-dok .lampiran{text-align:right;font-size:11.5pt;font-weight:700}
+  .kepala-dok .inst{text-align:center;font-size:14pt;font-weight:700;line-height:1.3;margin-top:8px}
+  .kepala-dok .inst input{display:inline-block;width:220px;margin-left:6px;padding:0 6px;font-size:12px;font-weight:400;border:0;border-bottom:1px dashed var(--rule-2);border-radius:0}
+  .kepala-dok .inst input:focus{box-shadow:none;border-bottom-color:var(--blue-2)}
+  .kepala-dok h2{font-size:14pt;font-weight:700;text-align:center;text-decoration:underline;margin:14px 0 6px}
+  .kepala-dok .bid{font-size:11pt;text-align:center;font-weight:700;margin-top:4px}
+  .arahan{text-align:center;font-size:9pt;margin:0 0 8px}
+  .skrin-sahaja{display:inline;color:var(--muted)}
+
+  .medan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 22px;margin:12px 0 10px;font-size:12.5px}
+  @media (max-width:720px){.medan-grid{grid-template-columns:1fr}}
+  /* Telefon: borang A-1/A-2 diberi lebar minimum dan boleh ditatal ke sisi (.jadual-skrol)
+     supaya kotak Ya/Tidak (42px) dan ulasan cukup luas untuk disentuh/ditaip. */
+  @media screen and (max-width:720px){
+    #jadual-a1,#jadual-a2{min-width:560px}
+    .jadual-skrol{padding-bottom:6px}
+    /* Telefon: jadual penutup (ulasan + tandatangan) ditindih menegak. Sebagai jadual, lebar
+       minimum kandungannya (textarea, titik-titik tanda tangan) melebarkan halaman ke ~530px. */
+    table.penutup,table.penutup tbody,table.penutup tr,table.penutup td{display:block;width:auto}
+    table.penutup colgroup{display:none}
+    table.penutup td{height:auto;min-height:110px}
+    table.penutup .garis-tt{white-space:normal!important;letter-spacing:0!important}
+    table.maklumat{table-layout:fixed}
+    table.maklumat td{overflow-wrap:break-word}
+    table.maklumat input{max-width:100%}
+  }
+  .medan{display:flex;gap:6px;align-items:baseline;padding:4px 0;border-bottom:1px dotted var(--rule-2);min-height:27px}
+  .medan .lbl{color:var(--ink-2);min-width:104px;font-weight:600}
+  .medan .nilai{font-weight:600;min-width:0;word-break:break-word}
+  .medan input{flex:1;padding:2px 6px;border:0;border-bottom:1px dashed var(--rule-2);border-radius:0;font-size:12.5px;background:transparent}
+  .medan input:focus{box-shadow:none;border-bottom-color:var(--blue-2)}
+  .cetak-teks{display:none;font-weight:600}
+  .kecil{font-size:12px;color:var(--ink-2);margin:6px 0 10px}
+  .tanda-kotak{display:inline-flex;align-items:center;gap:5px;margin-right:16px;font-weight:600}
+  .tanda-kotak i{width:14px;height:14px;border:1px solid var(--garis);border-radius:2px;display:inline-grid;place-items:center;font-size:10px;font-style:normal;font-weight:800;line-height:1;color:var(--blue);background:#fff}
+  .tanda-kotak.on i{background:var(--blue-wash)}
+
+  /* table-layout:fixed wajib pada skrin juga: tanpanya sel ULASAN/Catatan (rowspan) dirembat kepada ~25px dan kotak ulasan tidak nampak */
+  table.dok{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11.8px;border:1px solid var(--garis);margin-top:6px}
+  table.dok td,table.dok th{overflow-wrap:break-word}
+  table.dok th,table.dok td{border:1px solid var(--garis);padding:5px 6px;text-align:left;vertical-align:top}
+  table.dok th{background:var(--blue-wash);color:var(--blue);font-weight:700}
+  table.dok td.bil-angka{text-align:left;vertical-align:top;font-weight:700;padding-left:6px}
+  table.dok td.bil-huruf{text-align:left;font-weight:600;padding-left:6px}
+  table.dok td.tajuk-row{background:#eef4fa;font-weight:700;letter-spacing:.02em}
+  table.dok td.pilih{width:42px;text-align:center;cursor:pointer;font-size:13px;font-weight:800;color:var(--blue);user-select:none}
+  table.dok td.pilih:hover{background:var(--blue-wash)}
+  table.dok td.pilih:focus-visible{outline:2px solid var(--blue-2);outline-offset:-2px}
+  table.dok td.pilih .tanda{visibility:hidden}
+  table.dok td.pilih.dipilih .tanda{visibility:visible}
+  table.dok td.ulasan{width:23%;padding:5px}
+  table.dok.a2{font-size:11pt}
+  table.dok.a2 td{padding:7px 6px}
+  table.dok.a2 td.bil{text-align:left;font-weight:700;vertical-align:top}
+  #jadual-a2 col.c-bil{width:7%}
+  #jadual-a2 col.c-aspek{width:40%}
+  #jadual-a2 col.c-ya{width:8%}
+  #jadual-a2 col.c-tidak{width:10%}
+  #jadual-a2 col.c-cat{width:35%}
+  #jadual-a1 col.c-bil{width:5%}
+  #jadual-a1 col.c-butiran{width:53%}
+  #jadual-a1 col.c-pilih{width:6.5%}
+  #jadual-a1 col.c-ul{width:29%}
+  textarea{width:100%;font:inherit;font-size:11.5px;border:1px solid var(--rule-2);border-radius:5px;padding:4px 6px;background:#fff;color:var(--ink);resize:vertical;min-height:30px;overflow:hidden;line-height:1.45}
+  /* senarai kandungan portfolio: satu senarai menegak seperti borang asal */
+  .senarai-portfolio{display:block;margin-top:4px}
+  .senarai-portfolio .tanda-kotak{display:flex;background:none;border:0;padding:0;font:inherit;font-weight:500;cursor:pointer;text-align:left;margin:0}
+  /* jadual maklumat pelajar (berbingkai, label + nilai dalam sel) */
+  table.maklumat{width:100%;border-collapse:collapse;font-size:9pt;margin:8px 0 10px}
+  table.maklumat.a2{font-size:11pt}
+  table.maklumat td{border:1px solid var(--garis);padding:4px 6px;vertical-align:top}
+  table.maklumat .nilai{font-weight:600}
+  table.maklumat .baris{display:block}
+  table.maklumat input{border:0;border-bottom:1px dashed var(--rule-2);font:inherit;width:64px;padding:0 2px;background:transparent;border-radius:0}
+  table.maklumat.a2 input{width:150px}
+  table.maklumat input:focus{box-shadow:none;border-bottom-color:var(--blue-2)}
+  /* jadual tandatangan pemantau (Lampiran A-1): label kiri, ruang kanan */
+  table.tandatangan{width:80%;margin-top:18px;border:1px solid var(--garis);border-collapse:collapse;font-size:11pt}
+  table.tandatangan td{border:1px solid var(--garis);padding:4px 8px;vertical-align:bottom;height:26px}
+  table.tandatangan tr:first-child td{height:44px;vertical-align:top}
+  /* ulasan keseluruhan + tandatangan (Lampiran A-2): dua sel bersebelahan */
+  table.penutup{width:100%;border-collapse:collapse;margin-top:10px;font-size:11pt}
+  table.penutup td{border:1px solid var(--garis);padding:6px 8px;vertical-align:top;height:120px}
+  table.penutup .lbl{font-weight:700;text-decoration:underline;margin-bottom:4px}
+  table.penutup .garis-tt{margin-top:26px;letter-spacing:1px;white-space:nowrap}
+  .nama-tt{font-weight:700}
+  .cetak-ta{display:none;white-space:pre-wrap}
+  table.dok.a2 td.bil{white-space:nowrap;padding-left:6px}
+
+  /* ---------- cetakan: dokumen rasmi A4 ---------- */
+  @media print{
+    @page{size:A4 portrait;margin:12mm 12mm}
+    html,body{background:#fff!important;color:#000!important;font-size:10pt;font-family:Calibri,"Segoe UI",Arial,sans-serif}
+    nav#nav-utama,header.portal,.pintu,.sisi,.alat,.kosong,[hidden],.skrin-sahaja{display:none!important}
+    main{max-width:none;margin:0;padding:0}
+    #papan{display:block!important}
+    .susun{display:block!important;gap:0}
+    .borang{border:0;border-radius:0;padding:0;box-shadow:none;background:#fff}
+    .kepala-dok .inst input,.medan input{display:none}
+    .kepala-dok .inst .cetak-teks,.medan .cetak-teks,#zon-isi .cetak-teks{display:inline}
+    .kepala-dok .lampiran{font-size:11pt}
+    /* jarak menegak mengikut template (Lampiran ms.604): 40pt antara baris kepala */
+    .kepala-dok{margin-bottom:2px}
+    .kepala-dok .inst{font-size:14pt;margin-top:33px}
+    .kepala-dok h2{font-size:14pt;margin:29px 0 0}
+    .kepala-dok .bid{font-size:11pt;margin-top:10px}
+    .arahan{font-size:9pt;margin:0 0 8px}
+    /* Lampiran A-2 (ada garis bidang): tajuk lebih rendah, jarak ke kotak maklumat 25pt */
+    .kepala-dok:has(.bid) h2{margin-top:40px}
+    .kepala-dok:has(.bid) .bid{margin-top:2px}
+    .kepala-dok:has(.bid){margin-bottom:4px}
+    table.maklumat.a2{margin-top:0}
+    .jadual-skrol #jadual-a2{margin-top:31pt}
+    /* jadual maklumat: input disembunyikan, nilai bercetak ditunjukkan */
+    table.maklumat{border:1px solid #000}
+    table.maklumat td{border:1px solid #000;padding:3pt 5pt}
+    table.maklumat input{display:none}
+    table.maklumat input + .cetak-teks{display:inline;min-width:60pt;border-bottom:1px solid #000}
+    table.dok{font-size:9pt;border:1px solid #000;table-layout:fixed;width:100%}
+    table.dok.a2{font-size:11pt}
+    table.dok td,table.dok th{overflow-wrap:anywhere;word-break:break-word}
+    #jadual-a1 col.c-bil{width:5%}
+    #jadual-a1 col.c-butiran{width:55%}
+    #jadual-a1 col.c-pilih{width:5.5%}
+    #jadual-a1 col.c-ul{width:29%}
+    #jadual-a2 col.c-bil{width:7%}
+    #jadual-a2 col.c-aspek{width:39%}
+    #jadual-a2 col.c-ya{width:5.5%}
+    #jadual-a2 col.c-tidak{width:7.5%}
+    #jadual-a2 col.c-cat{width:41%}
+    .jadual-skrol{overflow:visible}
+    table.dok th,table.dok td{border:1px solid #000;padding:1.5pt 3pt;line-height:1.3}
+    table.dok th{background:#e4e4e4!important;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:2pt 3pt}
+    table.dok td.bil-angka,table.dok td.tajuk-row{background:#f2f2f2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    table.dok.a2 td{height:29pt;padding:5pt 6pt;vertical-align:top}
+    table.dok.a2 th{padding:5pt 6pt}
+    table.dok.a2 td.pilih{padding:5pt 6pt}
+    table.dok td.pilih{color:#000}
+    /* textarea disembunyikan; nilainya dicetak melalui .cetak-ta */
+    #zon-isi textarea{display:none!important}
+    .cetak-ta{display:block;font-size:9pt;line-height:1.3;white-space:pre-wrap}
+    /* ulasan kumpulan (rowspan): teks diposisikan absolute supaya baris kumpulan tidak melambung */
+    table.dok td.ulasan{position:relative;padding:1.5pt 3pt}
+    td.ulasan .cetak-ta{position:absolute;left:3pt;top:1.5pt;right:3pt}
+    table.penutup .cetak-ta{font-size:11pt;min-height:60pt}
+    table.dok.a2 td.bil{padding-left:3pt}
+    /* padanan jarak template: ruang antara kotak maklumat dan jadual, saiz tanda sama dengan teks baris */
+    .jadual-skrol table.dok,table.dok{margin-top:18pt}
+    table.dok td.pilih{font-size:9pt}
+    .tanda-kotak i{border-color:#000;color:#000;background:#fff!important}
+    table.tandatangan{width:100%;border:1px solid #000;margin-top:26pt}
+    table.tandatangan input{display:none}
+    table.tandatangan td{border:1px solid #000;background:#fff!important;color:#000;height:29pt;padding:2pt 8pt;line-height:1.15;vertical-align:top}
+    table.tandatangan tr:first-child td{height:29pt}
+    table.penutup td{border:1px solid #000;height:100pt;padding:6pt 8pt}
+    tr{page-break-inside:avoid;break-inside:avoid}
+    thead{display:table-header-group}
+    table.tandatangan,table.penutup{page-break-inside:avoid;break-inside:avoid}
+    a{color:#000;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<header class="portal">
+  <span class="mark">IPDA</span>
+  <div>
+    <h1>Portal Pemantau — Pemantauan Praktikum</h1>
+    <div class="sub" id="sub-header">IPG Kampus Darulaman</div>
+  </div>
+  <span class="spacer"></span>
+  <button class="btn-quiet" id="btn-keluar" hidden>Log keluar</button>
+</header>
+
+<main>
+  <div class="pintu" id="pintu">
+    <h2>Log masuk pemantau</h2>
+    <p class="help">Gunakan no. kad pengenalan dan kata laluan yang diberikan oleh Unit Praktikum.</p>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
+      <label class="fld">No. kad pengenalan <input id="ic" maxlength="16" autocomplete="username" placeholder="700101015555"></label>
+      <label class="fld">Kata laluan <input type="password" id="laluan" autocomplete="current-password" placeholder="••••••••"></label>
+      <button class="btn" id="btn-masuk">Masuk</button>
+      <p class="msg" id="msg-masuk"></p>
+    </div>
+  </div>
+
+  <div class="pintu" id="pintu-tukar" hidden>
+    <h2>Tukar kata laluan</h2>
+    <p class="help">Log masuk pertama — tetapkan kata laluan sendiri (minimum 8 aksara).</p>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
+      <label class="fld">Kata laluan semasa <input type="password" id="lwn-lama" autocomplete="current-password"></label>
+      <label class="fld">Kata laluan baharu <input type="password" id="lwn-baharu" autocomplete="new-password"></label>
+      <label class="fld">Ulang kata laluan baharu <input type="password" id="lwn-ulang" autocomplete="new-password"></label>
+      <button class="btn" id="btn-tukar">Simpan kata laluan</button>
+      <p class="msg" id="msg-tukar"></p>
+    </div>
+  </div>
+
+  <div id="papan" hidden>
+    <div class="susun">
+      <aside class="sisi">
+        <div class="card" style="padding:12px 14px">
+          <div style="font-weight:700" id="nama-pemantau">—</div>
+          <div class="help" id="jawatan-pemantau"></div>
+          <div class="help" id="kira-sekolah" style="margin-top:4px"></div>
+          <div class="help" id="status-luar" style="margin-top:6px"></div>
+          <label class="fld" style="margin-top:10px">Cari pelajar <input id="cari" placeholder="Nama atau no. matrik" autocomplete="off"></label>
+          <p class="help" id="kira" style="margin:6px 0 0"></p>
+        </div>
+        <div class="card" style="padding:12px 14px">
+          <h2 style="font-size:12.5px;margin-bottom:4px">Sekolah dan pelajar</h2>
+          <div id="senarai-sekolah"></div>
+        </div>
+      </aside>
+
+      <section id="zon-borang">
+        <div class="card kosong" id="zon-kosong">Pilih seorang pelajar di sebelah kiri untuk membuka borang pemantauan.</div>
+        <div id="zon-isi" hidden></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+const API = (window.KONFIG && window.KONFIG.API_URL) || "";
+const SESI = "pemantau-sesi-v1";
+
+let sesi = null;            // {ic, nama, jawatan, telefon, sekolah:[{kod,nama}], tukar_laluan, luar_kawasan, permohonan_luar}
+let sekolahSaya = [];       // [{kod,nama}]
+let pelajarSaya = [];       // senarai daripada pemantau_pelajar
+let aktif = null;           // pelajar yang sedang dibuka
+let S = null;               // keadaan borang
+let nKlik = 0;              // elak perlumbaan bila klik pantas
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c])); }
+function normIc(v){ return String(v == null ? "" : v).replace(/[\s-]/g, "").toUpperCase(); }
+function dua(n){ return String(n).padStart(2, "0"); }
+function hariIni(){ const d = new Date(); return d.getFullYear() + "-" + dua(d.getMonth()+1) + "-" + dua(d.getDate()); }
+function jamIni(){ const d = new Date(); return dua(d.getHours()) + ":" + dua(d.getMinutes()); }
+
+async function api(aksi, badan){
+  let url = API + "?aksi=" + encodeURIComponent(aksi);
+  const opt = badan
+    ? { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(Object.assign({ aksi }, badan)) }
+    : { cache:"no-store" };
+  const r = await fetch(url, opt);
+  const t = await r.text();
+  let d;
+  try{ d = JSON.parse(t); }catch(e){ throw new Error("Respons pelayan tidak sah"); }
+  return d;
+}
+
+/* ---------------------------------------------------------------
+   TEKS BORANG — sama dengan docs/KONTRAK-PEMANTAU.md seksyen 4
+   --------------------------------------------------------------- */
+const A1 = [
+  { no:"1", tajuk:"PENGURUSAN REKOD PERSEDIAAN MENGAJAR", butiran:[
+    ["1a", "Dokumen Standard Kurikulum dan Pentaksiran Bidang Teras (DSKP)"],
+    ["1b", "Dokumen Standard Kurikulum dan Pentaksiran Elektif Teras (DSKP)"],
+    ["1c", "Rancangan Pelajaran Kursus Bidang Teras (Sepanjang Tempoh Praktikum)"],
+    ["1d", "Rancangan Pelajaran Kursus Elektif Teras (Sepanjang Tempoh Praktikum)"],
+    ["1e", "Rancangan semester telah disediakan dan telah disiapkan mulai minggu pertama praktikum."],
+    ["1f", "Rancangan semester telah diserah kepada Guru Besar untuk disemak dan disahkan."],
+    ["1g", "Rancangan semester telah disemak dan disahkan oleh Guru Pembimbing."],
+    ["1h", "Rancangan semester telah disemak dan disahkan oleh Pensyarah Penyelia."],
+  ]},
+  { no:"2", tajuk:"RANCANGAN PENGAJARAN MINGGUAN", butiran:[
+    ["2a", "Membuat Rancangan Pengajaran Mingguan sebelum melaksanakan pengajaran setiap minggu."],
+  ]},
+  { no:"3", tajuk:"RANCANGAN PENGAJARAN HARIAN (RPH)", butiran:[
+    ["3a", "Membuat RPH yang lengkap sebelum melaksanakan pengajaran."],
+    ["3b", "RPH telah disemak oleh Guru Pembimbing."],
+    ["3c", "RPH telah disemak oleh Pensyarah Penyelia."],
+    ["3d", "Borang PR1 dilampirkan bersama RPH pada tarikh penyeliaan/ bimbingan."],
+  ]},
+  { no:"4", tajuk:"CATATAN REFLEKSI", butiran:[
+    ["4a", "Catatan refleksi ditulis mengikut tatacara yang betul selepas pelaksanaan PdP"],
+    ["4b", "Catatan refleksi disemak dan oleh Guru Pembimbing."],
+    ["4c", "Catatan refleksi disemak dan oleh Pensyarah Penyelia."],
+  ]},
+  { no:"5", tajuk:"KEGIATAN KOKURIKULUM", butiran:[
+    ["5a", "Pelajar menyediakan perancangan kokurikulum sepanjang tempoh praktikum."],
+    ["5b", "Pelajar menyediakan RPH kokurikulum."],
+    ["5c", "RPH disemak oleh Guru Pembimbing dan Pensyarah Penyelia."],
+    ["5d", "Laporan Kokurikulum disediakan dengan lengkap."],
+    ["5e", "Laporan Kokurikulum disemak oleh Guru Pembimbing dan Pensyarah Penyelia."],
+    ["5f", "Menyediakan senarai nama dan borang kehadiran kokurikulum."],
+  ]},
+  { no:"6", tajuk:"PENULISAN JURNAL REFLEKTIF", butiran:[
+    ["6a", "Jurnal disediakan mengikut format dan sentiasa kemaskini."],
+    ["6b", "Jurnal telah disemak oleh Guru Pembimbing dan Pensyarah Penyelia."],
+    ["6c", "Tindakan susulan telah diambil oleh pelajar hasil teguran (sekiranya ada) oleh Pensyarah Penyelia dan Guru Pembimbing."],
+  ]},
+  { no:"7", tajuk:"PORTFOLIO PRAKTIKUM", butiran:[
+    ["7a", "Portfolio Praktikum lengkap dan tersusun, telah disemak oleh Guru Pembimbing dan Pensyarah Penyelia ? Ada bukti?"],
+  ]},
+  { no:"8", tajuk:"PROJEK / AKTIVITI (PERANAN-PERANAN LAIN)", butiran:[
+    ["8a", "Pelajar telah menyediakan perancangan projek / aktiviti."],
+    ["8b", "Laporan peranan-peranan lain (projek/aktiviti) disediakan dengan lengkap."],
+    ["8c", "Laporan dilampirkan dengan dokumen-dokumen sokongan (seperti kertas kerja, surat penghargaan, minit mesyuarat, gambar foto dll.)."],
+    ["8d", "Laporan yang disediakan telah disemak oleh Pensyarah Penyelia dan Guru Pembimbing."],
+  ]},
+  { no:"9", tajuk:"PENGAJARAN BERPASANGAN", butiran:[
+    ["9a", "Pelaksanaan pengajaran berpasangan memenuhi syarat dalam Buku Garis Panduan Amalan Profesional."],
+    ["9b", "Borang Rekod Pengajaran Berpasangan dilengkapkan oleh pelajar dan disahkan oleh Guru Pembimbing."],
+    ["9c", "Borang Maklum balas Pengajaran Berpasangan dilengkapkan oleh kedua-dua pelajar yang berkenaan selepas melaksanakan setiap sesi pengajaran berpasangan."],
+    ["9d", "Salinan RPH yang berkenaan dikepilkan bersama Borang Maklum balas Pengajaran Berpasangan sebagai bahan bukti."],
+  ]},
+  { no:"10", tajuk:"PENYELIAAN DAN BIMBINGAN", butiran:[
+    ["10a", "Setiap penyeliaan direkod (tarikh dan tandatangan) oleh Guru Pembimbing dan Pensyarah Penyelia."],
+    ["10b", "Penyeliaan dibuat mengikut Jadual Penyeliaan yang telah ditetapkan."],
+    ["10c", "Penyeliaan dibuat berasaskan Pencerapan Klinikal, iaitu ada sesi prapemerhatian, pemerhatian dan pasca pemerhatian."],
+    ["10d", "Borang Bimbingan Praktikum PR1 telah dilengkapkan."],
+  ]},
+];
+
+const PORTFOLIO = [
+  "Maklumat Diri", "Maklumat Sekolah", "Maklumat Tugas", "Maklumat Kurikulum", "Maklumat Kokurikulum",
+  "Jurnal Reflektif", "Inovasi", "Bukti-bukti / dokumen yang menunjukkan proses melaksanakan sesuatu tugas", "Pentaksiran",
+];
+
+const A2 = [
+  { bil:"1.", tajuk:"Pengurusan dan pentadbiran" },
+  { bil:"1.1", teks:"Promosi dan hebahan perkhidmatan" },
+  { bil:"1.2", teks:"Susun atur bilik" },
+  { bil:"1.3", teks:"Penyediaan/tambah baik sudut unit B&K" },
+  { bil:"2.", tajuk:"Penyediaan fail/dokumen" },
+  { bil:"2.1", teks:"Portfolio" },
+  { bil:"2.2", teks:"Bimbingan dan kaunseling", tebal:true },
+  { bil:"2.2.1", teks:"Sesi kaunseling individu" },
+  { bil:"2.2.2", teks:"Sesi kaunseling kelompok" },
+  { bil:"2.2.3", teks:"Sesi aktiviti bimbingan" },
+  { bil:"2.2.4", teks:"Pengurusan dan pentadbiran" },
+  { bil:"2.2.5", teks:"Rekod perkhidmatan" },
+  { bil:"2.3", teks:"Jurnal mingguan" },
+  { bil:"3.", tajuk:"Perancangan" },
+  { bil:"3.1", teks:"Perancangan 14 minggu praktikum/Internship" },
+  { bil:"3.2", teks:"Sesi kaunseling Individu" },
+  { bil:"3.3", teks:"Sesi kaunseling kelompok" },
+  { bil:"3.4", teks:"Sesi aktiviti bimbingan" },
+  { bil:"3.5", teks:"Program DARVIH (Dadah,arak,rokok,vape,inhalan, )" },
+  { bil:"3.6", teks:"Program kerjaya" },
+  { bil:"4.", tajuk:"Pelaksanaan" },
+  { bil:"4.1", teks:"Sesi kaunseling individu" },
+  { bil:"4.2", teks:"Sesi kaunseling kelompok" },
+  { bil:"4.3", teks:"Sesi aktiviti bimbingan" },
+  { bil:"4.4", teks:"Program DARVIH (Dadah,arak,rokok,vape,inhalan,HI" },
+  { bil:"4.5", teks:"Program kerjaya" },
+  { bil:"4.6", teks:"Pengajaran/aktiviti bimbingan berpasangan" },
+  { bil:"5.", tajuk:"Maklum balas" },
+  { bil:"5.1", kunci:"5.1a", teks:"Rakan praktikum/Internship" },
+  { bil:"5.1", kunci:"5.1b", teks:"Guru pembimbing" },
+  { bil:"5.2", teks:"Pensyarah pembimbing" },
+];
+
+/* ---------------------------------------------------------------
+   LOG MASUK
+   --------------------------------------------------------------- */
+function simpanSesi(s){ sesi = s; try{ localStorage.setItem(SESI, JSON.stringify(s)); }catch(e){} }
+function keluar(){
+  sesi = null; aktif = null; S = null; pelajarSaya = []; sekolahSaya = [];
+  try{ localStorage.removeItem(SESI); }catch(e){}
+  $("papan").hidden = true; $("pintu").hidden = false; $("pintu-tukar").hidden = true;
+  $("btn-keluar").hidden = true; $("zon-isi").hidden = true; $("zon-kosong").hidden = false;
+  $("zon-isi").innerHTML = ""; $("laluan").value = "";
+}
+
+$("btn-masuk").onclick = async () => {
+  const m = $("msg-masuk"); m.className = "msg"; m.textContent = "Menyemak…";
+  const ic = normIc($("ic").value), lwn = $("laluan").value;
+  if(!ic || !lwn){ m.className = "msg bad"; m.textContent = "Isi no. kad pengenalan dan kata laluan."; return; }
+  try{
+    const d = await api("pemantau_masuk", { ic, kata_laluan: lwn });
+    if(d.ralat){ m.className = "msg bad"; m.textContent = d.ralat; return; }
+    const sekolah = (d.sekolah || []).map(s => ({ kod: String(s.kod || ""), nama: String(s.nama || "") }));
+    simpanSesi({ ic: String(d.pemantau.ic), nama: d.pemantau.nama || "", jawatan: d.pemantau.jawatan || "",
+                 telefon: d.pemantau.telefon || "", sekolah, tukar_laluan: String(d.pemantau.tukar_laluan || "tidak"),
+                 luar_kawasan: String(d.pemantau.luar_kawasan || "tidak"), permohonan_luar: String(d.pemantau.permohonan_luar || "") });
+    m.textContent = "";
+    if(sesi.tukar_laluan === "ya"){ $("pintu").hidden = true; $("pintu-tukar").hidden = false; $("lwn-lama").value = lwn; }
+    else { buka(); }
+  }catch(e){ m.className = "msg bad"; m.textContent = "Gagal log masuk: " + e.message; }
+};
+
+$("btn-tukar").onclick = async () => {
+  const m = $("msg-tukar"); m.className = "msg";
+  const baharu = $("lwn-baharu").value, ulang = $("lwn-ulang").value;
+  if(baharu.length < 8){ m.className = "msg bad"; m.textContent = "Minimum 8 aksara."; return; }
+  if(baharu !== ulang){ m.className = "msg bad"; m.textContent = "Kata laluan tidak sama."; return; }
+  try{
+    const d = await api("pemantau_tukar_laluan", { ic: sesi.ic, lama: $("lwn-lama").value, baharu });
+    if(d.ralat){ m.className = "msg bad"; m.textContent = d.ralat; return; }
+    sesi.tukar_laluan = "tidak"; simpanSesi(sesi);
+    m.className = "msg ok"; m.textContent = "Kata laluan disimpan.";
+    $("pintu-tukar").hidden = true; buka();
+  }catch(e){ m.className = "msg bad"; m.textContent = "Gagal: " + e.message; }
+};
+
+$("btn-keluar").onclick = keluar;
+
+function buka(){
+  $("pintu").hidden = true; $("pintu-tukar").hidden = true; $("papan").hidden = false; $("btn-keluar").hidden = false;
+  $("sub-header").textContent = (sesi.nama || "") + " · IPG Kampus Darulaman";
+  $("nama-pemantau").textContent = sesi.nama || sesi.ic;
+  $("jawatan-pemantau").textContent = sesi.jawatan || "PEMANTAU PRAKTIKUM";
+  muat();
+}
+
+async function muat(){
+  try{
+    const d = await api("pemantau_pelajar", { ic: sesi.ic });
+    if(d.ralat){ keluar(); $("msg-masuk").className = "msg bad"; $("msg-masuk").textContent = d.ralat; return; }
+    pelajarSaya = Array.isArray(d.pelajar) ? d.pelajar : [];
+    /* sekolah daripada log masuk; tambah sekolah yang muncul dalam senarai pelajar */
+    const peta = {};
+    sekolahSaya.forEach(s => { peta[String(s.kod).toUpperCase()] = s; });
+    pelajarSaya.forEach(p => {
+      const k = String(p.sekolah_kod || "").toUpperCase();
+      if(k && !peta[k]) peta[k] = { kod: k, nama: p.sekolah_nama || "" };
+    });
+    sekolahSaya = Object.keys(peta).sort().map(k => peta[k]);
+    $("kira-sekolah").textContent = sekolahSaya.length + " sekolah ditetapkan · " + pelajarSaya.length + " pelajar";
+    lukisStatusLuar();
+    lukisSenarai();
+  }catch(e){
+    $("senarai-sekolah").innerHTML = '<div class="kosong">Gagal memuat senarai pelajar: ' + esc(e.message) + '</div>';
+  }
+}
+
+/* ---------------------------------------------------------------
+   SENARAI SEKOLAH + PELAJAR
+   --------------------------------------------------------------- */
+function labelBorang(p){ return p.bnk ? "A-2" : "A-1"; }
+
+function butangPelajar(p){
+  const dipilih = aktif && String(aktif.ic) === String(p.ic);
+  return '<button type="button" class="murid' + (dipilih ? " aktif" : "") + '" data-ic="' + esc(p.ic) + '">' +
+    "<b>" + esc(p.nama || "—") + "</b>" +
+    '<span class="meta">' + esc(p.matrik || "tiada matrik") + "</span>" +
+    '<span class="op">' + esc(p.opsyen || "—") + "</span>" +
+    '<span class="pill ' + (p.sedia ? "ok" : "warn") + '">Borang ' + labelBorang(p) + " · " + (p.sedia ? "sudah diisi" : "belum diisi") + "</span>" +
+  "</button>";
+}
+
+function lukisSenarai(){
+  const q = String($("cari").value || "").trim().toLowerCase();
+  const ikutSek = {};
+  pelajarSaya.forEach(p => {
+    const k = String(p.sekolah_kod || "").toUpperCase();
+    (ikutSek[k] = ikutSek[k] || []).push(p);
+  });
+  const susunan = sekolahSaya.map(s => s.kod).filter(Boolean);
+  Object.keys(ikutSek).forEach(k => { if(!susunan.includes(k)) susunan.push(k); });
+  const namaSek = {};
+  sekolahSaya.forEach(s => { namaSek[s.kod] = s.nama; });
+
+  let jumlah = 0;
+  const html = susunan.map(kod => {
+    const semua = ikutSek[kod] || [];
+    const senarai = semua.filter(p => !q ||
+      String(p.nama || "").toLowerCase().includes(q) ||
+      String(p.matrik || "").toLowerCase().includes(q));
+    if(q && !senarai.length) return "";
+    jumlah += senarai.length;
+    return '<div class="sek">' +
+      "<h3><span>" + esc(namaSek[kod] || kod) + '</span><span class="kod">' + esc(kod) + "</span></h3>" +
+      (senarai.length ? senarai.map(butangPelajar).join("")
+        : '<div class="kosong">' + (semua.length ? "Tiada pelajar sepadan dengan carian." : "Tiada pelajar ditempatkan di sekolah ini.") + "</div>") +
+    "</div>";
+  }).join("");
+
+  $("senarai-sekolah").innerHTML = html || '<div class="kosong">Tiada sekolah atau pelajar untuk dipaparkan.</div>';
+  $("kira").textContent = jumlah + " pelajar dipaparkan" + (q ? " (carian: " + q + ")" : "");
+}
+
+$("cari").addEventListener("input", lukisSenarai);
+$("senarai-sekolah").addEventListener("click", (e) => {
+  const b = e.target.closest(".murid");
+  if(!b) return;
+  const p = pelajarSaya.find(x => String(x.ic) === String(b.dataset.ic));
+  if(p) bukaBorang(p);
+});
+
+/* ---------------------------------------------------------------
+   KEADAAN BORANG
+   --------------------------------------------------------------- */
+function keadaanBaharu(p){
+  return {
+    borang: p.bnk ? "A2" : "A1",
+    tarikh: hariIni(), masa: "",
+    ipgm_kampus: "", ambilan_bulan: "", ambilan_tahun: "",
+    butiran: {}, ulasan: {}, portfolio: [], catatan: {}, ulasan_keseluruhan: "",
+  };
+}
+
+function isiDaripadaRekod(r, p){
+  const s = keadaanBaharu(p);
+  if(!r) return s;
+  s.tarikh = r.tarikh || s.tarikh;
+  s.masa = r.masa || "";
+  s.ipgm_kampus = r.ipgm_kampus || "";
+  s.ambilan_bulan = r.ambilan_bulan || "";
+  s.ambilan_tahun = r.ambilan_tahun || "";
+  s.butiran = (r.butiran && typeof r.butiran === "object") ? Object.assign({}, r.butiran) : {};
+  s.ulasan = (r.ulasan && typeof r.ulasan === "object") ? Object.assign({}, r.ulasan) : {};
+  s.catatan = (r.catatan && typeof r.catatan === "object") ? Object.assign({}, r.catatan) : {};
+  s.portfolio = Array.isArray(r.portfolio) ? r.portfolio.slice() : [];
+  s.ulasan_keseluruhan = r.ulasan_keseluruhan || "";
+  return s;
+}
+
+async function bukaBorang(p){
+  const n = ++nKlik;
+  aktif = p;
+  lukisSenarai();
+  $("zon-kosong").hidden = true;
+  $("zon-isi").hidden = false;
+  $("zon-isi").innerHTML = '<div class="card kosong">Memuat borang ' + labelBorang(p) + "…</div>";
+  let d;
+  try{
+    d = await api("pemantauan_baca", { ic_pemantau: sesi.ic, ic_pelajar: p.ic });
+  }catch(e){
+    if(n !== nKlik) return;
+    $("zon-isi").innerHTML = '<div class="card kosong">Gagal memuat borang: ' + esc(e.message) + "</div>";
+    return;
+  }
+  if(n !== nKlik) return;
+  if(d.ralat){
+    $("zon-isi").innerHTML = '<div class="card kosong">' + esc(d.ralat) + "</div>";
+    return;
+  }
+  S = isiDaripadaRekod(d.pemantauan || null, p);
+  lukisBorang();
+}
+
+/* ---------------------------------------------------------------
+   LUKIS BORANG
+   --------------------------------------------------------------- */
+function pilihSel(k, v){
+  const on = (S.butiran[k] || "") === v;
+  return '<td class="pilih' + (on ? " dipilih" : "") + '" data-k="' + esc(k) + '" data-v="' + v +
+    '" role="checkbox" aria-checked="' + (on ? "true" : "false") + '" tabindex="0" title="Klik untuk ' +
+    (v === "ya" ? "Ya" : "Tidak") + ' (klik sekali lagi membatalkan)"><span class="tanda">&#10003;</span></td>';
+}
+
+function medanAuto(lbl, nilai){
+  return '<span class="nilai">' + esc(lbl) + "</span> <b class=\"nilai\">" + esc(nilai || "") + "</b>";
+}
+
+/* Medan bertitik (input di skrin; nilai bercetak semasa cetak) */
+function medanMini(id, aria, nilai, atribut){
+  return '<input id="' + id + '" value="' + esc(nilai || "") + '" ' + (atribut || "") +
+    ' aria-label="' + esc(aria) + '" placeholder="' + esc(aria) + '">' +
+    '<span class="cetak-teks" id="cetak-' + id + '"></span>';
+}
+
+function tandaKotak(lbl, on){
+  return '<span class="tanda-kotak' + (on ? " on" : "") + '"><i>' + (on ? "&#10003;" : "") + "</i>" + esc(lbl) + "</span>";
+}
+
+/* Kepala borang mengikut Lampiran buku panduan: LAMPIRAN di kanan, institut dua baris, tajuk bergaris bawah */
+function kepalanDok(lampiran, tajuk, bidang, medanKampus){
+  const kampus = medanKampus
+    ? '<input id="f-kampus" value="' + esc(S.ipgm_kampus || "") + '" placeholder="nama kampus" aria-label="IPGM kampus">' +
+      '<span class="cetak-teks" id="cetak-f-kampus">' + esc(S.ipgm_kampus || "") + "</span>"
+    : "";
+  return '<div class="kepala-dok"><div class="lampiran">LAMPIRAN ' + esc(lampiran) + "</div>" +
+    '<div class="inst"><div>INSTITUT PENDIDIKAN GURU</div><div>KAMPUS' + kampus + "</div></div>" +
+    "<h2>" + esc(tajuk) + "</h2>" +
+    (bidang ? '<div class="bid">' + esc(bidang) + "</div>" : "") +
+  "</div>";
+}
+
+function alatBorang(p){
+  return '<div class="alat">' +
+    '<div style="flex:1;min-width:180px">' +
+      '<div class="tajuk-alat">' + esc(p.nama) + ' <span class="pill ' + (p.bnk ? "a2" : "ok") + '">Borang ' + labelBorang(p) + "</span></div>" +
+      '<div class="help">' + esc(p.matrik || "tiada matrik") + " · " + esc(p.sekolah_nama || p.sekolah_kod || "") +
+        (p.bnk ? " · pelajar Bimbingan dan Kaunseling (BNK)" : "") + "</div>" +
+    "</div>" +
+    '<button class="btn" id="btn-simpan" type="button">Simpan</button>' +
+    '<button class="btn-quiet" id="btn-semula" type="button">Muat semula</button>' +
+    '<button class="btn-quiet" id="btn-cetak" type="button">Cetak</button>' +
+  "</div>" +
+  '<p class="msg" id="msg-simpan" role="status"></p>';
+}
+
+function lukisA1(p){
+  const barisKumpulan = A1.map(g => {
+    const n = g.butiran.length + 1;
+    const tajuk = '<tr><td class="bil-angka">' + esc(g.no) + "</td>" +
+      '<td class="tajuk-row" colspan="3">' + esc(g.tajuk) + "</td>" +   /* BIL + 3 + ULASAN = 5 lajur (colspan 4 menambah lajur ke-6 dan merembat sel ULASAN) */
+      '<td class="ulasan" rowspan="' + n + '">' +
+        '<textarea data-per="ulasan" data-k="' + esc(g.no) + '" rows="2" aria-label="Ulasan kumpulan ' + esc(g.no) +
+        '" placeholder="Ulasan…">' + esc(S.ulasan[g.no] || "") + "</textarea></td></tr>";
+    const item = g.butiran.map(([k, teks]) => {
+      const huruf = k.slice(String(g.no).length);
+      const portfolio = (k === "7a") ? senaraiPortfolio() : "";
+      return "<tr>" +
+        '<td class="bil-huruf">' + esc(huruf) + "</td>" +
+        '<td class="butiran">' + esc(teks) + portfolio + "</td>" +
+        pilihSel(k, "ya") + pilihSel(k, "tidak") +
+      "</tr>";
+    }).join("");
+    return tajuk + item;
+  }).join("");
+
+  const program = /PISMP/i.test(String(p.program || ""));
+  const komp = String(p.komponen || "");
+  const fasa2 = /fasa\s*2|internship/i.test(komp), fasa1 = /fasa\s*1/i.test(komp);
+
+  /* Susun atur maklumat: sama dengan Lampiran A-1 (4 lajur: 58% | 6% | 36% pada asal) */
+  const ambilan = "Ambilan " + medanMini("f-ambilan-bulan", "bulan ambilan", S.ambilan_bulan) + " Bulan " +
+    medanMini("f-ambilan-tahun", "tahun ambilan", S.ambilan_tahun, 'inputmode="numeric" maxlength="4"') + " Tahun";
+
+  return kepalanDok("A-1", "SENARAI SEMAK PEMANTAUAN PRAKTIKUM", "", true) +
+    '<p class="arahan">Tandakan &#10003; pada ruang "Ya" atau "Tidak".' +
+      '<span class="skrin-sahaja"> Klik sekali lagi untuk membatalkan pilihan.</span></p>' +
+    '<table class="maklumat"><colgroup><col style="width:58%"><col style="width:6%"><col style="width:36%"></colgroup><tbody>' +
+      "<tr>" + '<td colspan="2">' + medanAuto("Nama Pelajar", p.nama) + "</td>" +
+        '<td colspan="2">' + medanAuto("No. KP", p.ic) + "</td></tr>" +
+      "<tr>" + '<td><span class="baris">Program</span><span class="baris">(Tandakan &#10003;) ' +
+          tandaKotak("PISMP", program) + tandaKotak("Lain-lain", !program) + "</span></td>" +
+        '<td colspan="2"><span class="baris">' + ambilan + "</span>" +
+          '<span class="baris">' + medanAuto("Bidang Teras", p.opsyen) + "</span></td></tr>" +
+      "<tr>" + '<td><span class="baris">Fasa ' + tandaKotak("Fasa 1", fasa1) + tandaKotak("Fasa 2", fasa2) + "</span></td>" +
+        '<td colspan="2">' + medanAuto("Elektif Teras", p.elektif) + "</td></tr>" +
+      "<tr>" + '<td colspan="3">' + medanAuto("Sekolah", p.sekolah_nama || p.sekolah_kod) + "</td></tr>" +
+    "</tbody></table>" +
+    '<div class="jadual-skrol"><table class="dok" id="jadual-a1">' +
+    '<colgroup><col class="c-bil"><col class="c-butiran"><col class="c-pilih"><col class="c-pilih"><col class="c-ul"></colgroup>' +
+    '<thead><tr>' +
+      "<th>BIL</th><th>BUTIRAN PEMANTAUAN</th><th>Ya</th><th>Tidak</th><th>ULASAN</th>" +
+    "</tr></thead><tbody>" + barisKumpulan + "</tbody></table></div>" +
+    '<table class="tandatangan"><colgroup><col style="width:20%"><col></colgroup><tbody>' +
+      "<tr><td>Tandatangan<br>Pemantau</td><td></td></tr>" +
+      "<tr><td>Nama</td><td class=\"nama-tt\">" + esc(sesi.nama || "") + "</td></tr>" +
+      '<tr><td>Tarikh</td><td><input type="date" id="f-tarikh" value="' + esc(S.tarikh || "") + '" aria-label="Tarikh pemantauan">' +
+      '<span class="cetak-teks" id="cetak-f-tarikh">' + esc(ringkasTarikh(S.tarikh)) + "</span></td></tr>" +
+    "</tbody></table>";
+}
+
+function senaraiPortfolio(){
+  return '<div class="senarai-portfolio">' + PORTFOLIO.map(t => {
+    const on = S.portfolio.includes(t);
+    return '<button type="button" class="tanda-kotak' + (on ? " on" : "") + '" data-portfolio="' + esc(t) +
+      '" role="checkbox" aria-checked="' + (on ? "true" : "false") + '"><i>' + (on ? "&#10003;" : "") + "</i>" + esc(t) + "</button>";
+  }).join("") + "</div>";
+}
+
+function medanTarikhMasa(tunjukMasa){
+  return '<div class="medan-grid" style="margin-top:12px">' +
+    '<label class="medan"><span class="lbl">Tarikh</span>' +
+      '<input type="date" id="f-tarikh" value="' + esc(S.tarikh || "") + '" aria-label="Tarikh pemantauan">' +
+      '<span class="cetak-teks" id="cetak-f-tarikh">' + esc(ringkasTarikh(S.tarikh)) + "</span></label>" +
+    (tunjukMasa
+      ? '<label class="medan"><span class="lbl">Masa</span>' +
+        '<input type="time" id="f-masa" value="' + esc(S.masa || "") + '" aria-label="Masa pemantauan">' +
+        '<span class="cetak-teks" id="cetak-f-masa">' + esc(S.masa || "") + "</span></label>"
+      : "") +
+  "</div>";
+}
+
+function lukisA2(p){
+  const baris = A2.map(r => {
+    if(r.tajuk){
+      return '<tr><td class="tajuk-row" colspan="5">' + esc(r.bil) + " " + esc(r.tajuk) + "</td></tr>";
+    }
+    const k = r.kunci || r.bil;
+    return "<tr>" +
+      '<td class="bil">' + esc(r.bil) + "</td>" +
+      '<td class="aspek' + (r.tebal ? " tajuk-row" : "") + '">' + esc(r.teks) + "</td>" +
+      pilihSel(k, "ya") + pilihSel(k, "tidak") +
+      '<td class="catatan"><textarea data-per="catatan" data-k="' + esc(k) + '" rows="1" aria-label="Catatan ' +
+        esc(r.bil) + '" placeholder="Catatan…">' + esc(S.catatan[k] || "") + "</textarea></td>" +
+    "</tr>";
+  }).join("");
+
+  /* Susun atur maklumat: sama dengan Lampiran A-2 (IPGM kampus; Nama pelajar | No.K/P; Ambilan; Sekolah; Tarikh | Masa) */
+  const ambilan = "Ambilan " + medanMini("f-ambilan-bulan", "bulan ambilan", S.ambilan_bulan) + " Bulan " +
+    medanMini("f-ambilan-tahun", "tahun ambilan", S.ambilan_tahun, 'inputmode="numeric" maxlength="4"') + " Tahun";
+
+  return kepalanDok("A-2", "BORANG PEMANTAUAN PRAKTIKUM/INTERNSHIP", "BIDANG PENGKHUSUSAN : BIMBINGAN DAN KAUNSELING", false) +
+    '<p class="arahan skrin-sahaja">Tandakan &#10003; pada ruang "Ya" atau "Tidak". Klik sekali lagi untuk membatalkan pilihan.</p>' +
+    '<table class="maklumat a2"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><tbody>' +
+      "<tr>" + '<td colspan="2">IPGM kampus ' + medanMini("f-kampus", "IPGM kampus", S.ipgm_kampus) + "</td></tr>" +
+      "<tr>" + "<td>" + medanAuto("Nama pelajar", p.nama) + "</td>" + "<td>" + medanAuto("No.K/P", p.ic) + "</td></tr>" +
+      "<tr>" + '<td colspan="2">' + ambilan + "</td></tr>" +
+      "<tr>" + '<td colspan="2">' + medanAuto("Sekolah", p.sekolah_nama || p.sekolah_kod) + "</td></tr>" +
+      "<tr>" + "<td>Tarikh <input type=\"date\" id=\"f-tarikh\" value=\"" + esc(S.tarikh || "") + "\" aria-label=\"Tarikh pemantauan\">" +
+        '<span class="cetak-teks" id="cetak-f-tarikh">' + esc(ringkasTarikh(S.tarikh)) + "</span></td>" +
+      "<td>Masa <input type=\"time\" id=\"f-masa\" value=\"" + esc(S.masa || "") + "\" aria-label=\"Masa pemantauan\">" +
+        '<span class="cetak-teks" id="cetak-f-masa">' + esc(S.masa || "") + "</span></td></tr>" +
+    "</tbody></table>" +
+    '<div class="jadual-skrol"><table class="dok a2" id="jadual-a2">' +
+    '<colgroup><col class="c-bil"><col class="c-aspek"><col class="c-ya"><col class="c-tidak"><col class="c-cat"></colgroup>' +
+    "<thead><tr>" +
+      "<th>Bil</th><th>Aspek</th><th>Ya</th><th>Tidak</th><th>Catatan</th>" +
+    "</tr></thead><tbody>" + baris + "</tbody></table></div>" +
+    '<table class="penutup"><colgroup><col style="width:58%"><col style="width:42%"></colgroup><tbody><tr>' +
+      '<td><div class="lbl">Ulasan keseluruhan:</div>' +
+        '<textarea id="f-keseluruhan" data-per="keseluruhan" rows="4">' + esc(S.ulasan_keseluruhan || "") + "</textarea></td>" +
+      "<td>" + '<div class="lbl">Tanda tangan pemantau:</div>' +
+        '<div class="garis-tt">.............................................................</div>' +
+        "<div>(&nbsp;&nbsp;&nbsp;&nbsp;<span class=\"nama-tt\">" + esc(sesi.nama || "") + "</span>&nbsp;&nbsp;&nbsp;&nbsp;)</div>" +
+        "<div>Nama dan cop,</div>" +
+        '<div>Tarikh: <span id="tt-tarikh">' + esc(ringkasTarikh(S.tarikh)) + "</span></div>" +
+      "</td></tr></tbody></table>";
+}
+
+function ringkasTarikh(v){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ""));
+  return m ? (m[3] + "/" + m[2] + "/" + m[1]) : String(v || "");
+}
+
+function lukisBorang(){
+  const p = aktif;
+  $("zon-isi").innerHTML = '<div class="borang">' + alatBorang(p) + (p.bnk ? lukisA2(p) : lukisA1(p)) + "</div>";
+  semakAlat();
+  document.querySelectorAll("#zon-isi textarea").forEach(tumbuh);
+  document.querySelectorAll("#zon-isi input").forEach(salinCetak);
+  document.querySelectorAll("#zon-isi textarea").forEach(salinCetak);
+  document.querySelectorAll("#zon-isi textarea").forEach(siapCetakTa);
+}
+
+/* Nilai textarea disalin ke div .cetak-ta (dicetak menggantikan textarea) */
+function siapCetakTa(t){
+  let d = t.nextElementSibling;
+  if(!d || !d.classList.contains("cetak-ta")){
+    d = document.createElement("div");
+    d.className = "cetak-ta";
+    t.parentNode.insertBefore(d, t.nextSibling);
+  }
+  d.textContent = t.value || "";
+}
+
+function tumbuh(t){
+  if(!t || t.tagName !== "TEXTAREA") return;
+  t.style.height = "auto";
+  t.style.height = Math.max(30, t.scrollHeight + 2) + "px";
+}
+
+function salinCetak(el){
+  const s = document.getElementById("cetak-" + el.id);
+  if(!s) return;
+  if(el.id === "f-tarikh") s.textContent = ringkasTarikh(el.value);
+  else s.textContent = el.value || "";
+}
+
+function semakAlat(){
+  const tt = document.getElementById("tt-tarikh");
+  if(tt) tt.textContent = ringkasTarikh(S.tarikh);
+}
+
+/* ---- interaksi borang ---- */
+$("zon-isi").addEventListener("click", (e) => {
+  const td = e.target.closest("td.pilih");
+  if(td){ tukej(td); return; }
+  const pf = e.target.closest("[data-portfolio]");
+  if(pf){ tukejPortfolio(pf); return; }
+  if(e.target.closest("#btn-simpan")){ simpan(); return; }
+  if(e.target.closest("#btn-minta-luar")){ mintaLuar(); return; }
+  if(e.target.closest("#btn-cetak")){ window.print(); return; }
+  if(e.target.closest("#btn-semula")){ muatSemula(); return; }
+});
+
+$("zon-isi").addEventListener("keydown", (e) => {
+  if((e.key === " " || e.key === "Enter") && e.target.matches("td.pilih")){ e.preventDefault(); tukej(e.target); }
+});
+
+$("zon-isi").addEventListener("input", (e) => {
+  const t = e.target;
+  const per = t.dataset ? t.dataset.per : "";
+  if(per === "ulasan"){ S.ulasan[t.dataset.k] = t.value; }
+  else if(per === "catatan"){ S.catatan[t.dataset.k] = t.value; }
+  else if(per === "keseluruhan"){ S.ulasan_keseluruhan = t.value; }
+  else if(t.id === "f-kampus"){ S.ipgm_kampus = t.value; }
+  else if(t.id === "f-ambilan-bulan"){ S.ambilan_bulan = t.value; }
+  else if(t.id === "f-ambilan-tahun"){ S.ambilan_tahun = t.value; }
+  else if(t.id === "f-masa"){ S.masa = t.value; }
+  else if(t.id === "f-tarikh"){ S.tarikh = t.value; semakAlat(); }
+  if(t.tagName === "TEXTAREA"){ tumbuh(t); siapCetakTa(t); }
+  salinCetak(t);
+});
+
+function tukej(td){
+  const k = td.dataset.k, v = td.dataset.v;
+  S.butiran[k] = (S.butiran[k] || "") === v ? "" : v;
+  td.closest("tr").querySelectorAll('td.pilih[data-k="' + k + '"]').forEach(x => {
+    const on = (S.butiran[k] || "") === x.dataset.v;
+    x.classList.toggle("dipilih", on);
+    x.setAttribute("aria-checked", on ? "true" : "false");
+  });
+}
+
+function tukejPortfolio(el){
+  const teks = el.dataset.portfolio;
+  const i = S.portfolio.indexOf(teks);
+  if(i >= 0) S.portfolio.splice(i, 1); else S.portfolio.push(teks);
+  const on = S.portfolio.includes(teks);
+  el.classList.toggle("on", on);
+  el.setAttribute("aria-checked", on ? "true" : "false");
+  el.querySelector("i").innerHTML = on ? "&#10003;" : "";
+}
+
+/* ---- GEO-PEMANTAU: geo-pagar 100 meter (docs/KONTRAK-PEMANTAU.md) ----
+   Borang hanya boleh disimpan dalam 100 m dari sekolah pelajar. Koordinat sekolah diambil
+   daripada data sekolah di pelayan; pelayar hanya menghantar kedudukan GPS pemantau semasa simpan. */
+function kedudukanGps(){
+  return new Promise((selesai) => {
+    if(!("geolocation" in navigator)){ selesai({ ralat: "Pelayar ini tidak menyokong akses lokasi. Guna pelayar moden melalui https atau localhost." }); return; }
+    let siap = false;
+    const t = setTimeout(() => { if(siap) return; siap = true;
+      selesai({ ralat: "Kedudukan GPS tidak diperoleh (melebihi masa). Pastikan lokasi peranti dihidupkan dan berada di kawasan terbuka, kemudian tekan Simpan semula." }); }, 15000);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { if(siap) return; siap = true; clearTimeout(t);
+        const c = (pos && pos.coords) || {};
+        if(typeof c.latitude !== "number" || typeof c.longitude !== "number"){ selesai({ ralat: "Kedudukan GPS tidak lengkap. Cuba Simpan semula." }); return; }
+        selesai({ lat: c.latitude, lon: c.longitude, ketepatan: typeof c.accuracy === "number" ? Math.round(c.accuracy) : null }); },
+      (err) => { if(siap) return; siap = true; clearTimeout(t);
+        selesai({ ralat: err && err.code === 1
+          ? "Akses lokasi tidak dibenarkan pada pelayar. Benarkan akses lokasi (ikon lokasi dalam bar alamat), kemudian tekan Simpan semula."
+          : "Kedudukan GPS tidak diperoleh. Pastikan lokasi peranti dihidupkan dan berada di kawasan terbuka, kemudian tekan Simpan semula." }); },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 });
+  });
+}
+
+function ringkasMasa(iso){
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return String(iso);
+  return dua(d.getDate()) + "/" + dua(d.getMonth() + 1) + "/" + d.getFullYear() + " " + dua(d.getHours()) + ":" + dua(d.getMinutes());
+}
+
+function lukisStatusLuar(){
+  const el = $("status-luar");
+  if(!el) return;
+  if(sesi && sesi.luar_kawasan === "ya") el.innerHTML = '<span class="pill ok">Dibenarkan mengisi di luar kawasan 100 m</span>';
+  else if(sesi && sesi.permohonan_luar) el.innerHTML = '<span class="pill warn">Permohonan luar kawasan: menunggu kelulusan pentadbir</span>';
+  else el.innerHTML = "";
+}
+
+function butangLuar(){
+  if(sesi.luar_kawasan === "ya") return "";          // pelayan tidak menolak jika sudah dibenarkan
+  if(sesi.permohonan_luar) return ' <span class="pill warn skrin-sahaja">Menunggu kelulusan pentadbir (permohonan ' + esc(ringkasMasa(sesi.permohonan_luar)) + ")</span>";
+  return ' <button class="btn-quiet skrin-sahaja" id="btn-minta-luar" type="button">Minta kebenaran khusus</button>';
+}
+
+async function mintaLuar(){
+  if(!sesi) return;
+  const m = $("msg-simpan"), b = $("btn-minta-luar");
+  if(b) b.disabled = true;
+  try{
+    const d = await api("pemantau_minta_luar", { ic_pemantau: sesi.ic });
+    if(d.ralat){ m.className = "msg bad"; m.textContent = d.ralat; return; }
+    sesi.luar_kawasan = String(d.luar_kawasan || "tidak");
+    sesi.permohonan_luar = String(d.permohonan_luar || "");
+    simpanSesi(sesi); lukisStatusLuar();
+    m.className = "msg";
+    m.innerHTML = sesi.luar_kawasan === "ya"
+      ? "Anda telah dibenarkan mengisi di luar kawasan. Tekan Simpan semula."
+      : "Permohonan kebenaran khusus telah dihantar kepada pentadbir pada " + esc(ringkasMasa(sesi.permohonan_luar)) +
+        ". Tunggu sehingga pentadbir meluluskannya, kemudian tekan Simpan semula.";
+  }catch(e){ m.className = "msg bad"; m.textContent = "Gagal menghantar permohonan: " + e.message; }
+  finally{ if(b) b.disabled = false; }
+}
+
+/* ---- simpan / muat semula ---- */
+async function simpan(){
+  if(!S || !aktif) return;
+  const m = $("msg-simpan");
+  if(!S.tarikh){ m.className = "msg bad"; m.textContent = "Tarikh wajib diisi sebelum menyimpan."; return; }
+  m.className = "msg"; m.textContent = "Mengambil kedudukan GPS…";
+  const g = await kedudukanGps();
+  m.textContent = "Menyimpan…";
+  const rekod = {
+    ic_pemantau: sesi.ic, ic_pelajar: aktif.ic,
+    borang: S.borang, tarikh: S.tarikh, masa: S.masa || "",
+    ipgm_kampus: S.ipgm_kampus || "", ambilan_bulan: S.ambilan_bulan || "", ambilan_tahun: S.ambilan_tahun || "",
+    butiran: S.butiran, ulasan: S.ulasan, portfolio: S.portfolio,
+    catatan: S.catatan, ulasan_keseluruhan: S.ulasan_keseluruhan || "",
+  };
+  if(!g.ralat) rekod.kedudukan = g;                   // GEO-PEMANTAU: kedudukan {lat, lon, ketepatan}
+  try{
+    const d = await api("pemantauan_simpan", { ic_pemantau: sesi.ic, ic_pelajar: aktif.ic, pemantauan: rekod });
+    if(d.ralat){
+      m.className = "msg bad";
+      m.innerHTML = esc(d.ralat) +
+        (d.jenis === "kedudukan" && g.ralat ? " — " + esc(g.ralat) : "") +
+        (d.jenis === "luar_kawasan" ? butangLuar() : "");
+      return;
+    }
+    if(d.pemantauan && d.pemantauan.kemas_kini){
+      S.tarikh = d.pemantauan.tarikh || S.tarikh;
+    }
+    /* GEO-PEMANTAU: kemas kini status kebenaran khusus daripada rekod yang disimpan */
+    const luar = d.pemantauan && d.pemantauan.luar_kawasan === "ya";
+    if(luar){ sesi.luar_kawasan = "ya"; sesi.permohonan_luar = ""; simpanSesi(sesi); lukisStatusLuar(); }
+    aktif.sedia = true;
+    m.className = "msg ok";
+    m.textContent = "Borang " + S.borang + " disimpan pada " + jamIni() + "." +
+      (d.pemantauan && typeof d.pemantauan.jarak_m === "number"
+        ? " Jarak dari sekolah: " + d.pemantauan.jarak_m + " m" + (luar ? " (di luar kawasan — kebenaran khusus)." : ".")
+        : "");
+    lukisSenarai();
+  }catch(e){
+    m.className = "msg bad"; m.textContent = "Gagal menyimpan: " + e.message;
+  }
+}
+
+async function muatSemula(){
+  if(!aktif) return;
+  const p = aktif;
+  S = null;
+  await bukaBorang(p);
+}
+
+/* ---- kekalkan sesi ---- */
+(function(){
+  let s = null;
+  try{ s = JSON.parse(localStorage.getItem(SESI) || "null"); }catch(e){ s = null; }
+  if(s && s.ic){
+    sesi = s;
+    sesi.luar_kawasan = String(s.luar_kawasan || "tidak");       // GEO-PEMANTAU: rekod lama tiada medan ini
+    sesi.permohonan_luar = String(s.permohonan_luar || "");
+    sekolahSaya = Array.isArray(s.sekolah) ? s.sekolah.map(x => ({ kod: String(x.kod || ""), nama: String(x.nama || "") })) : [];
+    if((sesi.tukar_laluan || "tidak") === "ya"){
+      $("pintu").hidden = true; $("pintu-tukar").hidden = false; $("ic").value = sesi.ic;
+      $("btn-keluar").hidden = false;
+      $("sub-header").textContent = (sesi.nama || "") + " · IPG Kampus Darulaman";
+    }
+    else buka();
+  }
+})();
+</script>
+</body>
+</html>

@@ -157,6 +157,25 @@ td select{max-width:330px}
 }
 .banner b{color:var(--ink)}
 
+/* ---- tab Pemantau ---- */
+.kad-angka{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0 10px}
+.kad-angka .nilai{background:var(--paper-2);border:1px solid var(--rule);border-radius:var(--r-card);padding:12px 14px}
+.kad-angka b{display:block;font-size:24px;font-weight:680;color:var(--blue-deep);line-height:1.2}
+.kad-angka span{font-size:12.5px;color:var(--muted)}
+.pem-dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.pem-pilih{max-height:220px;overflow:auto;border:1px solid var(--rule-2);border-radius:var(--r-input);background:var(--surface)}
+.pem-pilih label{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:13px;color:var(--ink);cursor:pointer;border-bottom:1px solid var(--rule)}
+.pem-pilih label:hover{background:var(--paper)}
+.pem-pilih input[type=checkbox]{width:auto;margin:0;flex:none;padding:0}
+.pem-pilih .pem-nota{padding:8px 10px;font-size:12.5px;color:var(--muted)}
+.pem-cip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.pem-cip span{display:inline-flex;align-items:center;gap:4px;background:var(--blue-wash);color:var(--blue-deep);border-radius:999px;padding:3px 4px 3px 10px;font-size:12px}
+.pem-cip button{background:none;border:0;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:1px 6px;border-radius:999px}
+.pem-cip button:hover{background:var(--bad-wash);color:var(--bad)}
+.pem-sekolah{display:flex;flex-direction:column;gap:2px}
+.pem-sekolah .pem-jumlah{font-weight:600;color:var(--muted);font-size:11.5px}
+.fld[hidden]{display:none}
+
 @media (max-width:900px){
   .shell{grid-template-columns:1fr}
   .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule);padding:14px}
@@ -223,6 +242,10 @@ td select{max-width:330px}
       <button data-tab="penyelia">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3.2 2.7-5.4 6-5.4s6 2.2 6 5.4"/><path d="M16 8h5"/><path d="M18.5 5.5v5"/></svg>
         Penyelia <span class="count" id="cnt-penyelia">0</span>
+      </button>
+      <button data-tab="pemantau">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H6v15h12V5h-3"/><path d="M9 5V4h6v1"/><path d="m9 13 2 2 4-4"/></svg>
+        Pemantau <span class="count" id="cnt-pemantau">0</span>
       </button>
       <button data-tab="laporan">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M7 19V9"/><path d="M12 19V5"/><path d="M17 19v-7"/></svg>
@@ -589,6 +612,108 @@ td select{max-width:330px}
         <p class="help" id="pen-kira"></p>
       </div>
     </section>
+
+    <!-- PEMANTAU -->
+    <section id="tab-pemantau" class="view">
+      <div class="view-head">
+        <div>
+          <h1>Pemantau</h1>
+          <p>Pemantau praktikum ialah peranan berasingan daripada penyelia praktikum. Daftarkan pemantau sahaja — sistem menetapkan sekolah secara automatik mengikut bilangan pelajar. Anda boleh mengubah tetapan itu melalui Sunting atau Agih semula sekolah, kemudian semak kemajuan pemantauan pada papan di bawah.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <h2 style="margin:0">Papan pemantauan</h2>
+          <span class="spacer"></span>
+          <button class="btn-quiet" id="pem-muat-papan">Muat semula papan</button>
+          <button class="btn-quiet" id="pem-agih">Agih semula sekolah</button>
+          <span class="stat" id="pem-papan-status">—</span>
+        </div>
+        <p class="banner" id="pem-notis-agih" role="status" hidden></p>
+        <div class="kad-angka">
+          <div class="nilai"><b id="pem-angka-sudah">—</b><span>pemantau telah memantau</span></div>
+          <div class="nilai"><b id="pem-angka-pelajar">—</b><span>pelajar telah dipantau</span></div>
+          <div class="nilai"><b id="pem-angka-belum">—</b><span>pemantau belum memantau</span></div>
+        </div>
+        <p class="help" id="pem-papan-catatan"></p>
+      </div>
+      <div class="pem-dua">
+        <div class="card">
+          <h2>Pemantau yang telah memantau</h2>
+          <div class="panel" style="max-height:34vh">
+            <table id="pem-tbl-sudah"><thead><tr><th>Nama pemantau</th><th>Bil. pelajar</th><th>Tarikh terakhir</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Pemantau yang belum memantau</h2>
+          <div class="panel" style="max-height:34vh">
+            <table id="pem-tbl-belum"><thead><tr><th>Nama pemantau</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Pelajar yang telah dipantau</h2>
+        <div class="panel" style="max-height:46vh">
+          <table id="pem-tbl-pelajar"><thead><tr><th>Nama pelajar</th><th>Sekolah</th><th>Borang</th><th>Nama pemantau</th><th>Tarikh</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="pem-tajuk-borang">Tambah pemantau</h2>
+        <form id="pem-borang" autocomplete="off">
+          <div class="grid">
+            <label class="fld">Nama penuh
+              <input type="text" id="pem-f-nama" placeholder="Nama pemantau">
+            </label>
+            <label class="fld">No. kad pengenalan
+              <input type="text" id="pem-f-ic" placeholder="060101221234" maxlength="17" inputmode="numeric">
+            </label>
+            <label class="fld">Jawatan
+              <input type="text" id="pem-f-jawatan" placeholder="Contoh: Pegawai Pendidikan">
+            </label>
+            <label class="fld">Telefon
+              <input type="tel" id="pem-f-telefon" placeholder="012-3456789">
+            </label>
+            <label class="fld">Kata laluan
+              <input type="password" id="pem-f-laluan" placeholder="Kata laluan awal pemantau" autocomplete="new-password">
+            </label>
+            <label class="fld">Aktif
+              <select id="pem-f-aktif"><option value="ya">Ya — boleh log masuk</option><option value="tidak">Tidak — tidak boleh log masuk</option></select>
+            </label>
+            <div class="fld wide" id="pem-medan-sekolah" hidden>Sekolah yang ditetapkan
+              <span class="help" style="margin:0">Pilih satu atau lebih sekolah. Pemantau hanya boleh memantau pelajar di sekolah yang ditetapkan ini.</span>
+              <input type="search" id="pem-cari-sekolah" placeholder="Cari kod atau nama sekolah…" aria-label="Cari sekolah">
+              <div class="pem-pilih" id="pem-senarai-sekolah" role="group" aria-label="Senarai sekolah"></div>
+              <div class="pem-cip" id="pem-dipilih"></div>
+            </div>
+          </div>
+          <p class="help" id="pem-nota-auto">Sekolah ditetapkan secara automatik oleh sistem mengikut bilangan pelajar. Anda boleh mengubahnya selepas ini melalui Sunting.</p>
+          <div class="row" style="margin-top:14px">
+            <button class="btn" type="submit" id="pem-simpan">Simpan pemantau</button>
+            <button class="btn-quiet" type="button" id="pem-batal">Kosongkan borang</button>
+            <span class="spacer"></span>
+            <span class="stat" id="pem-bil-sekolah">Sekolah ditetapkan automatik oleh sistem</span>
+          </div>
+          <p class="err" id="pem-ralat"></p>
+          <p class="help" id="pem-mesej"></p>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <label class="fld" style="max-width:300px">Cari <input type="search" id="pem-cari" placeholder="Nama, no. kad pengenalan atau sekolah"></label>
+          <button class="btn-quiet" id="pem-muat">Muat semula</button>
+          <span class="spacer"></span>
+          <span class="stat" id="pem-status">—</span>
+        </div>
+        <div class="panel" style="margin-top:12px">
+          <table id="pem-tbl"><thead><tr>
+            <th>Nama</th><th>No. kad pengenalan</th><th>Jawatan</th><th>Telefon</th><th>Sekolah ditetapkan</th><th>Aktif</th><th>Luar kawasan 100 m</th><th></th>
+          </tr></thead><tbody></tbody></table>
+          <p class="help">Pemantau hanya boleh mengisi borang dalam 100 meter dari sekolah pelajar. Jika pemantau di luar kawasan meminta kebenaran khusus, permohonannya terpapar di lajur "Luar kawasan 100 m" — tekan <b>Benar</b> untuk meluluskan atau <b>Tolak</b> untuk menolak. Kebenaran boleh dibatalkan dengan <b>Batal</b>.</p>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -694,9 +819,6 @@ function kuotaSel(kod, opsyen, komponen){
 function kuotaKhas(kod, opsyen, komponen){ return larasKuota(kod, opsyen, komponen); }
 
 /* ---------- utiliti ---------- */
-/* Lokasi asas apabila pelajar tiada alamat/koordinat — IPG Kampus Darulaman */
-const LOKASI_ASAS={lat:6.2434879, lon:100.4326264, nama:"IPG Kampus Darulaman"};
-
 function jarakKm(a,b){
   if(!a || !b || a.lat==null || b.lat==null || a.lon==null || b.lon==null) return null;
   const R=6371, r=x=>x*Math.PI/180;
@@ -954,11 +1076,8 @@ function tetapkanAuto(){
   err.textContent="";
   if(!state.sekolah.length) return err.textContent="Muat data sekolah dahulu.";
   if(!state.pelajar.length) return err.textContent="Muat data pelajar dahulu.";
-  /* Pelajar tanpa alamat/koordinat tetap boleh ditempatkan:
-     jarak dikira daripada lokasi asas IPG Kampus Darulaman. */
-  const asas=state.lokasiAsas||LOKASI_ASAS;
   const tanpa=state.pelajar.filter(p=>p.lat==null||p.lon==null);
-  tanpa.forEach(p=>{ p.lat=Number(asas.lat); p.lon=Number(asas.lon); p.lokasi_asas=true; });
+  if(tanpa.length) return err.textContent=tanpa.length+" pelajar tiada koordinat. Geokod alamat mereka dahulu.";
 
   simpanUndo("jalankan penetapan");
   const skop=(document.getElementById("skop-tetap")||{}).value||"semua";
@@ -1029,7 +1148,6 @@ function tetapkanAuto(){
 
   const nota=[];
   if(takDapat.length) nota.push(takDapat.length+" pelajar tiada ruang dalam pilihan 1–3 (perlu tindakan manual)");
-  if(tanpa.length) nota.push(tanpa.length+" pelajar tiada alamat — jarak dikira dari "+asas.nama);
   if(gagal.length) nota.push(gagal.length+" kumpulan tidak dapat ditempatkan: "+gagal.slice(0,5).join(", "));
   if(pecah.length) nota.push(pecah.length+" kumpulan dipecahkan (kapasiti kenderaan tidak cukup): "+pecah.join(", "));
   if(nota.length) err.textContent=nota.join(" · ");
@@ -1275,12 +1393,381 @@ function lukisPenyelia(){
   });
 }
 
-const VERSI_ADMIN = "2026.11.28-2";
+/* ---------- pemantau praktikum ---------- */
+/* Pemantau ialah peranan berasingan daripada penyelia (tab Penyelia) — jangan guna data pensyarah/seliaan.
+   Aksi: pemantau_senarai, pemantau_simpan, pemantau_padam, pemantau_papan, pemantau_agih (lihat docs/KONTRAK-PEMANTAU.md).
+   Sekolah TIDAK dipilih semasa tambah pemantau baharu — sistem menetapkannya melalui pemantau_agih;
+   pentadbir hanya boleh mengubahnya melalui Sunting atau butang "Agih semula sekolah". */
+const PEM = { senarai: [], dipilih: new Set(), suntingIC: null, siapSenarai: false };
+const PEM_HAD_SEKOLAH = 80;   // bilangan sekolah yang dipaparkan serentak dalam kotak pilihan
+
+function normCari(v){ return String(v==null?"":v).trim().toLowerCase(); }
+function normIC(ic){ return String(ic==null?"":ic).replace(/\s+/g,"").toUpperCase(); }
+function tarikhPemantau(v){
+  const t = String(v==null?"":v).trim();
+  if(!t) return "—";
+  return /^\d{4}-\d{2}-\d{2}$/.test(t) || isNaN(Date.parse(t)) ? t : new Date(t).toLocaleString("ms-MY");
+}
+function borangPemantau(v){
+  const t = String(v==null?"":v).trim().toUpperCase();
+  return t === "A1" ? "A-1" : t === "A2" ? "A-2" : (t || "—");
+}
+function namaSekolahPemantau(kod){
+  const s = state.sekolah.find(x => x.kod === kod);
+  return s ? String(s.nama || "") : "";
+}
+/* bilangan pelajar bagi setiap kod sekolah — daripada data penempatan yang sudah dimuatkan dalam halaman */
+function bilPelajarSekolah(){
+  const peta = {};
+  (state.pelajar || []).forEach(p => {
+    const k = normIC(p.sekolah);
+    if(k) peta[k] = (peta[k] || 0) + 1;
+  });
+  return peta;
+}
+function pemStatus(id, teks, ralat){
+  const el = document.getElementById(id);
+  el.textContent = teks;
+  el.className = ralat ? "err" : "stat";
+}
+function pemMesej(ralat, mesej){
+  document.getElementById("pem-ralat").textContent = ralat || "";
+  const el = document.getElementById("pem-mesej");
+  el.textContent = mesej || "";
+  el.style.color = mesej ? "var(--ok)" : "";
+}
+function pemSebab(e){
+  /* ralat rangkaian atau jawapan bukan JSON */
+  return (e instanceof TypeError || e instanceof SyntaxError)
+    ? "pelayan tidak dapat dihubungi atau tidak membalas dengan data yang sah" : e.message;
+}
+/* baca (GET) dan hantar (POST) — cara yang sama dengan aksi lain dalam halaman ini */
+async function pemBaca(aksi){
+  const r = await fetch(uaksi(aksi), {cache:"no-store"});
+  return r.json();
+}
+async function pemHantar(aksi, data){
+  const r = await fetch(uaksi(aksi) + (data && data.ic ? "&ic=" + encodeURIComponent(data.ic) : ""), {
+    method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body: JSON.stringify(Object.assign({aksi: aksi}, data || {}))
+  });
+  return r.json();
+}
+async function pastikanSekolahPemantau(){
+  if(state.sekolah.length) return true;
+  return muatSekolahAuto(true);     // aksi "sekolah" — sumber yang sama dengan tab Sekolah
+}
+
+/* ---- papan pemantauan (aksi pemantau_papan) ---- */
+async function muatPapanPemantau(){
+  pemStatus("pem-papan-status", "Memuat…", false);
+  try{
+    const d = await pemBaca("pemantau_papan");
+    if(!d || d.ralat || !d.ok) throw new Error((d && d.ralat) || "Jawapan pelayan tidak sah.");
+    lukisPapanPemantau(d);
+    pemStatus("pem-papan-status", "Kemas kini " + new Date().toLocaleTimeString("ms-MY", {hour:"2-digit", minute:"2-digit"}), false);
+  }catch(e){
+    pemStatus("pem-papan-status", "Papan pemantauan tidak dapat dimuat: " + pemSebab(e) + ".", true);
+  }
+}
+function lukisPapanPemantau(d){
+  const sudah = Array.isArray(d.sudah) ? d.sudah : [];
+  const belum = Array.isArray(d.belum) ? d.belum : [];
+  const pelajar = Array.isArray(d.pelajar) ? d.pelajar : [];
+  const n = Number(d.jumlah_pelajar_dipantau);
+  const bilPelajar = d.jumlah_pelajar_dipantau != null && Number.isFinite(n) ? n : new Set(pelajar.map(x => normIC(x.ic))).size;
+  const kosong = (k, teks) => `<tr><td colspan="${k}" style="color:var(--muted)">${teks}</td></tr>`;
+  document.getElementById("pem-angka-sudah").textContent = sudah.length;
+  document.getElementById("pem-angka-pelajar").textContent = bilPelajar;
+  document.getElementById("pem-angka-belum").textContent = belum.length;
+  document.querySelector("#pem-tbl-sudah tbody").innerHTML = sudah.map(x => `<tr>
+    <td><b>${esc(x.nama)}</b></td><td>${esc(x.bil_pelajar)}</td><td>${esc(tarikhPemantau(x.tarikh_terakhir))}</td></tr>`).join("")
+    || kosong(3, "Belum ada pemantau yang telah memantau.");
+  document.querySelector("#pem-tbl-belum tbody").innerHTML = belum.map(x => `<tr><td><b>${esc(x.nama)}</b></td></tr>`).join("")
+    || kosong(1, "Tiada pemantau aktif yang belum memantau.");
+  document.querySelector("#pem-tbl-pelajar tbody").innerHTML = pelajar.map(x => `<tr>
+    <td><b>${esc(x.nama)}</b></td><td>${esc(x.sekolah_nama)}</td>
+    <td><span class="pill">${esc(borangPemantau(x.borang))}</span></td>
+    <td>${esc(x.nama_pemantau)}</td><td>${esc(tarikhPemantau(x.tarikh))}</td></tr>`).join("")
+    || kosong(5, "Belum ada pelajar yang dipantau.");
+  document.getElementById("pem-papan-catatan").textContent =
+    "Telah memantau = pemantau yang sudah menyimpan sekurang-kurangnya satu borang. Belum memantau = pemantau aktif yang tiada rekod pemantauan.";
+}
+
+/* ---- senarai pemantau (aksi pemantau_senarai) ---- */
+async function muatSenaraiPemantau(){
+  pemStatus("pem-status", "Memuat…", false);
+  try{
+    const d = await pemBaca("pemantau_senarai");
+    if(!d || d.ralat || !d.ok || !Array.isArray(d.pemantau)) throw new Error((d && d.ralat) || "Jawapan pelayan tidak sah.");
+    PEM.senarai = d.pemantau;
+    PEM.siapSenarai = true;
+    pemStatus("pem-status", PEM.senarai.length + " pemantau", false);
+    lukisSenaraiPemantau();
+  }catch(e){
+    PEM.siapSenarai = false;
+    pemStatus("pem-status", "Senarai pemantau tidak dapat dimuat: " + pemSebab(e) + ".", true);
+  }
+}
+function sekolahPemantau(p){
+  const kod = Array.isArray(p.sekolah) ? p.sekolah : [];
+  if(!kod.length) return `<span style="color:var(--muted)">Belum ditetapkan — tekan Agih semula sekolah.</span>`;
+  const bil = bilPelajarSekolah();
+  const adaBil = Object.keys(bil).length > 0;      // data penempatan sudah dimuatkan dalam halaman?
+  let jumlah = 0;
+  const senarai = kod.map(k => {
+    const n = bil[normIC(k)] || 0;
+    jumlah += n;
+    const nama = namaSekolahPemantau(k);
+    return `<span>${esc(k)}${nama ? " · " + esc(nama) : ""}${adaBil ? " (" + n + " pelajar)" : ""}</span>`;
+  }).join("");
+  const jumlahBaris = (adaBil && kod.length > 1) ? `<span class="pem-jumlah">Jumlah ${jumlah} pelajar</span>` : "";
+  return `<div class="pem-sekolah">` + senarai + jumlahBaris + `</div>`;
+}
+/* notis: sekolah yang mempunyai pelajar tetapi belum ditetapkan kepada mana-mana pemantau aktif.
+   Sumber: senarai pemantau (pemantau_senarai) + data penempatan yang sudah ada dalam halaman (state.pelajar). */
+function notisAgihanPemantau(){
+  const el = document.getElementById("pem-notis-agih");
+  if(!el) return;
+  const bil = bilPelajarSekolah();
+  if(!PEM.siapSenarai || !Object.keys(bil).length){ el.hidden = true; el.textContent = ""; return; }
+  const aktif = new Set();
+  PEM.senarai.forEach(p => {
+    if(String(p.aktif).toLowerCase() !== "ya") return;
+    (Array.isArray(p.sekolah) ? p.sekolah : []).forEach(k => aktif.add(normIC(k)));
+  });
+  const belum = Object.keys(bil).filter(k => bil[k] > 0 && !aktif.has(k));
+  el.hidden = !belum.length;
+  el.textContent = belum.length
+    ? belum.length + " sekolah dengan pelajar belum mempunyai pemantau. Tekan Agih semula sekolah."
+    : "";
+}
+function lukisSenaraiPemantau(){
+  const q = normCari(document.getElementById("pem-cari").value);
+  const padam = p => !q || normCari(p.nama).includes(q) || normCari(p.ic).includes(q)
+    || (Array.isArray(p.sekolah) && p.sekolah.some(k => normCari(k).includes(q) || normCari(namaSekolahPemantau(k)).includes(q)));
+  const baris = PEM.senarai.filter(padam).sort((a, b) => String(a.nama || "").localeCompare(String(b.nama || "")));
+  document.querySelector("#pem-tbl tbody").innerHTML = baris.map(p => `<tr>
+    <td><b>${esc(p.nama)}</b></td>
+    <td class="mono">${esc(p.ic)}</td>
+    <td>${esc(p.jawatan || "—")}</td>
+    <td>${esc(p.telefon || "—")}</td>
+    <td>${sekolahPemantau(p)}</td>
+    <td>${String(p.aktif).toLowerCase() === "ya" ? '<span class="pill ok">aktif</span>' : '<span class="pill bad">tidak aktif</span>'}</td>
+    <td style="white-space:nowrap">${selLuarPemantau(p)}</td>
+    <td style="white-space:nowrap"><button class="btn-quiet" data-pem-sunting="${esc(p.ic)}">Sunting</button> <button class="btn-quiet" data-pem-padam="${esc(p.ic)}">Padam</button></td>
+  </tr>`).join("") || `<tr><td colspan="8" style="color:var(--muted)">${q ? "Tiada pemantau sepadan dengan carian." : "Belum ada pemantau ditambah."}</td></tr>`;
+  document.getElementById("cnt-pemantau").textContent = PEM.senarai.length;
+  notisAgihanPemantau();
+}
+
+/* GEO-PEMANTAU: lajur kebenaran mengisi di luar kawasan 100 m (lihat docs/KONTRAK-PEMANTAU.md) */
+function ringkasMasaAdmin(iso){
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return String(iso || "");
+  return duaAdmin(d.getDate()) + "/" + duaAdmin(d.getMonth() + 1) + "/" + d.getFullYear() + " " + duaAdmin(d.getHours()) + ":" + duaAdmin(d.getMinutes());
+}
+function duaAdmin(n){ return String(n).padStart(2, "0"); }
+function selLuarPemantau(p){
+  const ic = esc(p.ic);
+  if(String(p.luar_kawasan || "").toLowerCase() === "ya")
+    return '<span class="pill ok">dibenarkan</span> <button class="btn-quiet" data-pem-luar="' + ic + '" data-benar="tidak" title="Batalkan kebenaran mengisi di luar kawasan">Batal</button>';
+  if(p.permohonan_luar)
+    return '<span class="pill warn">memohon ' + esc(ringkasMasaAdmin(p.permohonan_luar)) + '</span> ' +
+      '<button class="btn" data-pem-luar="' + ic + '" data-benar="ya" title="Benarkan pemantau ini mengisi di luar kawasan">Benar</button> ' +
+      '<button class="btn-quiet" data-pem-luar="' + ic + '" data-benar="tidak" title="Tolak permohonan">Tolak</button>';
+  return '<span style="color:var(--muted)">—</span>';
+}
+async function luarPemantau(ic, benar){
+  const p = PEM.senarai.find(x => normIC(x.ic) === normIC(ic));
+  const nama = p ? (p.nama || ic) : ic;
+  const tanya = benar === "ya"
+    ? "Benarkan " + nama + " mengisi borang pemantauan di luar kawasan 100 meter dari sekolah?"
+    : (p && String(p.luar_kawasan || "").toLowerCase() === "ya"
+      ? "Batalkan kebenaran " + nama + " untuk mengisi di luar kawasan 100 meter?"
+      : "Tolak permohonan " + nama + " untuk mengisi di luar kawasan?");
+  if(!window.confirm(tanya)) return;
+  pemStatus("pem-status", "Menyimpan kebenaran…", false);
+  try{
+    const d = await pemHantar("pemantau_luar", { ic, benar });
+    if(!d || d.ralat || !d.ok) throw new Error((d && d.ralat) || "Jawapan pelayan tidak sah.");
+    if(p){ p.luar_kawasan = d.pemantau.luar_kawasan; p.permohonan_luar = ""; }
+    lukisSenaraiPemantau();
+    pemStatus("pem-status", d.pemantau.luar_kawasan === "ya"
+      ? nama + " dibenarkan mengisi di luar kawasan."
+      : (benar === "ya" ? "Kebenaran " + nama + " dibatalkan." : "Permohonan " + nama + " ditolak."), false);
+  }catch(e){ pemStatus("pem-status", "Kebenaran tidak dapat disimpan: " + pemSebab(e) + ".", true); }
+}
+
+/* ---- borang tambah / sunting + pemilihan sekolah ---- */
+function lukisSekolahPemantau(){
+  const kotak = document.getElementById("pem-senarai-sekolah");
+  const q = normCari(document.getElementById("pem-cari-sekolah").value);
+  const senarai = state.sekolah.slice().sort((a, b) => String(a.nama || "").localeCompare(String(b.nama || "")));
+  /* kod yang sudah dipilih tetap dipaparkan walaupun tiada dalam senarai sekolah */
+  for(const kod of PEM.dipilih){ if(!senarai.some(s => s.kod === kod)) senarai.push({kod, nama:""}); }
+  const padam = senarai.filter(s => !q || PEM.dipilih.has(s.kod) || normCari(s.kod).includes(q) || normCari(s.nama).includes(q));
+  if(!senarai.length){
+    kotak.innerHTML = `<div class="pem-nota">Senarai sekolah belum dimuatkan. Muatkan senarai sekolah pada tab Sekolah dahulu.</div>`;
+  }else if(!padam.length){
+    kotak.innerHTML = `<div class="pem-nota">Tiada sekolah sepadan dengan carian.</div>`;
+  }else{
+    kotak.innerHTML = padam.slice(0, PEM_HAD_SEKOLAH).map(s => `<label><input type="checkbox" value="${esc(s.kod)}" data-pem-kod="${esc(s.kod)}"${PEM.dipilih.has(s.kod) ? " checked" : ""}><span><span class="mono">${esc(s.kod)}</span> — ${esc(s.nama || "(kod tidak dikenali)")}</span></label>`).join("")
+      + (padam.length > PEM_HAD_SEKOLAH ? `<div class="pem-nota">… lagi ${padam.length - PEM_HAD_SEKOLAH} sekolah tidak dipaparkan. Taip dalam kotak carian untuk mengecilkan senarai.</div>` : "");
+  }
+  lukisDipilihPemantau();
+}
+function lukisDipilihPemantau(){
+  const kod = [...PEM.dipilih];
+  document.getElementById("pem-dipilih").innerHTML = kod.map(k => {
+    const nama = namaSekolahPemantau(k);
+    return `<span><span class="mono">${esc(k)}</span>${nama ? " · " + esc(nama) : ""}<button type="button" data-pem-buang="${esc(k)}" aria-label="Buang ${esc(k)}">×</button></span>`;
+  }).join("") + (kod.length > 1 ? `<button class="btn-link" type="button" data-pem-buang-semua="1">Kosongkan pilihan</button>` : "");
+  /* semasa menambah pemantau baharu, sekolah ditetapkan oleh sistem (pemantau_agih) */
+  document.getElementById("pem-bil-sekolah").textContent = PEM.suntingIC
+    ? kod.length + " sekolah dipilih"
+    : "Sekolah ditetapkan automatik oleh sistem";
+}
+/* tunjuk atau sembunyi pemilihan sekolah.
+   Tambah pemantau baharu: tiada pilihan sekolah — sistem menetapkannya (pemantau_agih).
+   Sunting pemantau sedia ada: pentadbir mengubah tetapan di sini. */
+function modSekolahPemantau(sunting){
+  document.getElementById("pem-medan-sekolah").hidden = !sunting;
+  document.getElementById("pem-nota-auto").hidden = !!sunting;
+}
+function pemBorangKosong(){
+  PEM.suntingIC = null;
+  ["pem-f-nama", "pem-f-ic", "pem-f-jawatan", "pem-f-telefon", "pem-f-laluan"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("pem-f-ic").readOnly = false;
+  document.getElementById("pem-f-laluan").placeholder = "Kata laluan awal pemantau";
+  document.getElementById("pem-f-aktif").value = "ya";
+  PEM.dipilih = new Set();
+  document.getElementById("pem-cari-sekolah").value = "";
+  document.getElementById("pem-tajuk-borang").textContent = "Tambah pemantau";
+  pemMesej("", "");
+  modSekolahPemantau(false);
+  lukisSekolahPemantau();
+}
+function suntingPemantau(ic){
+  const p = PEM.senarai.find(x => normIC(x.ic) === normIC(ic));
+  if(!p) return;
+  pemBorangKosong();
+  PEM.suntingIC = normIC(p.ic);
+  document.getElementById("pem-f-nama").value = p.nama || "";
+  const icEl = document.getElementById("pem-f-ic");
+  icEl.value = normIC(p.ic);
+  icEl.readOnly = true;      // IC ialah kunci rekod: IC lain bermakna pemantau baharu
+  document.getElementById("pem-f-jawatan").value = p.jawatan || "";
+  document.getElementById("pem-f-telefon").value = p.telefon || "";
+  document.getElementById("pem-f-aktif").value = String(p.aktif).toLowerCase() === "ya" ? "ya" : "tidak";
+  document.getElementById("pem-f-laluan").placeholder = "Kosongkan untuk kekalkan kata laluan sedia ada";
+  PEM.dipilih = new Set((Array.isArray(p.sekolah) ? p.sekolah : []).map(normIC));
+  document.getElementById("pem-tajuk-borang").textContent = "Sunting pemantau: " + (p.nama || p.ic);
+  modSekolahPemantau(true);
+  lukisSekolahPemantau();
+  document.getElementById("pem-borang").scrollIntoView({block:"start"});
+  document.getElementById("pem-f-nama").focus();
+}
+async function simpanPemantau(){
+  pemMesej("", "");
+  const ic = normIC(document.getElementById("pem-f-ic").value);
+  const nama = document.getElementById("pem-f-nama").value.trim();
+  const laluan = document.getElementById("pem-f-laluan").value;
+  const sunting = !!PEM.suntingIC;
+  const sekolah = [...PEM.dipilih];
+  if(!nama) return pemMesej("Nama pemantau wajib diisi.");
+  if(!ic) return pemMesej("No. kad pengenalan wajib diisi.");
+  /* pemantau BAHARU: sekolah tidak dipilih di sini — sistem menetapkannya (pemantau_agih).
+     pemantau SEDIA ADA: pentadbir mengubah tetapan sekolah melalui borang ini. */
+  if(sunting && !sekolah.length) return pemMesej("Tetapkan sekurang-kurangnya satu sekolah bagi pemantau ini, atau guna \"Agih semula sekolah\".");
+  if(!sunting && !laluan) return pemMesej("Kata laluan awal wajib diisi bagi pemantau baharu.");
+  if(laluan && laluan.length < 8) return pemMesej("Kata laluan mesti sekurang-kurangnya 8 aksara.");
+  if(!sunting && PEM.senarai.some(p => normIC(p.ic) === ic)){
+    return pemMesej("No. kad pengenalan ini sudah ada dalam senarai pemantau. Gunakan butang Sunting pada pemantau tersebut.");
+  }
+  const data = {
+    ic, nama,
+    jawatan: document.getElementById("pem-f-jawatan").value.trim(),
+    telefon: document.getElementById("pem-f-telefon").value.trim(),
+    kata_laluan: laluan,                       /* kosong = kekalkan kata laluan lama */
+    aktif: document.getElementById("pem-f-aktif").value === "ya" ? "ya" : "tidak",
+  };
+  if(sunting) data.sekolah = sekolah;          /* medan sekolah TIDAK dihantar bagi pemantau baharu */
+  const btn = document.getElementById("pem-simpan");
+  btn.disabled = true; btn.textContent = "Menyimpan…";
+  try{
+    const d = await pemHantar("pemantau_simpan", {pemantau: data});
+    if(!d || d.ralat || !d.ok) throw new Error((d && d.ralat) || "Jawapan pelayan tidak sah.");
+    /* sekolah yang ditetapkan oleh sistem (pemantau_simpan menjalankan pemantau_agih bagi pemantau baharu) */
+    const pm = (d.pemantau && typeof d.pemantau === "object") ? d.pemantau : {};
+    const ditetap = (Array.isArray(pm.sekolah) ? pm.sekolah : []).map(normIC).filter(Boolean);
+    let mesej = "Pemantau " + String(pm.nama || nama) + (sunting ? " dikemas kini." : " disimpan.");
+    if(ditetap.length) mesej += " Sistem menetapkan " + ditetap.length + " sekolah: " + ditetap.join(", ") + ".";
+    else if(!sunting) mesej += " Sistem belum menetapkan sekolah — tekan \"Agih semula sekolah\" selepas ini.";
+    if(sunting && d.agihan_semula) mesej += " Sekolah diagih semula kepada pemantau aktif.";
+    if(laluan) mesej += " Kata laluan baharu perlu ditukar semasa log masuk pertama.";
+    pemBorangKosong();
+    pemMesej("", mesej);
+    await muatSenaraiPemantau();
+    await muatPapanPemantau();
+  }catch(e){
+    pemMesej("Pemantau tidak dapat disimpan: " + pemSebab(e) + ".");
+  }finally{
+    btn.disabled = false; btn.textContent = "Simpan pemantau";
+  }
+}
+async function padamPemantau(ic){
+  const p = PEM.senarai.find(x => normIC(x.ic) === normIC(ic));
+  if(!p) return;
+  const nama = p.nama || normIC(ic);
+  if(!confirm("Padam pemantau " + nama + " (" + normIC(ic) + ")? Tugasan pemantau akan dibuang. Rekod pemantauan yang sudah disimpan dikekalkan.")) return;
+  try{
+    const d = await pemHantar("pemantau_padam", {ic: normIC(ic)});
+    if(!d || d.ralat || !d.ok) throw new Error((d && d.ralat) || "Jawapan pelayan tidak sah.");
+    if(PEM.suntingIC === normIC(ic)) pemBorangKosong();
+    pemMesej("", "Pemantau " + nama + " dipadam.");
+    await muatSenaraiPemantau();
+    await muatPapanPemantau();
+  }catch(e){
+    pemMesej("Pemantau tidak dapat dipadam: " + pemSebab(e) + ".");
+  }
+}
+/* ---- agih semula sekolah kepada semua pemantau aktif (aksi pemantau_agih) ---- */
+async function agihSekolahPemantau(){
+  const btn = document.getElementById("pem-agih");
+  const tanya = "Agih semula sekolah kepada semua pemantau aktif?\n\nTetapan sekolah sedia ada akan diganti mengikut bilangan pelajar. Rekod pemantauan yang sudah disimpan tidak berubah.";
+  if(btn && btn.disabled) return;
+  if(!confirm(tanya)) return;
+  pemMesej("", "");
+  if(btn){ btn.disabled = true; btn.textContent = "Mengagih…"; }
+  try{
+    const d = await pemHantar("pemantau_agih", {});
+    if(!d || d.ralat || !d.ok) throw new Error((d && d.ralat) || "Jawapan pelayan tidak sah.");
+    const kira = v => Number.isFinite(Number(v)) ? Number(v) : 0;
+    pemMesej("", "Agihan semula selesai: " + kira(d.jumlah_sekolah) + " sekolah, " + kira(d.jumlah_pelajar) +
+      " pelajar, kepada " + kira(d.jumlah_pemantau) + " pemantau.");
+    await muatSenaraiPemantau();
+    await muatPapanPemantau();
+  }catch(e){
+    pemMesej("Agihan semula gagal: " + pemSebab(e) + ".");
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = "Agih semula sekolah"; }
+  }
+}
+async function bukaTabPemantau(){
+  await pastikanSekolahPemantau();
+  lukisSekolahPemantau();
+  muatSenaraiPemantau();
+  muatPapanPemantau();
+}
+pemBorangKosong();
+
+const VERSI_ADMIN = "2026.12.10-1";   /* mesti sama dengan VERSI dalam config.js / Code.gs */
 
 function capVersi(){
   const el = document.getElementById("cap-versi");
   if(!el) return;
-  el.textContent = VERSI_ADMIN + " · " + location.host +
+  el.textContent = ((window.KONFIG && window.KONFIG.VERSI) || VERSI_ADMIN) + " · " + location.host +
     " · " + (String(window.KONFIG && window.KONFIG.API_URL || "").indexOf("script.google.com") >= 0 ? "API langsung" : "API tempatan");
 }
 
@@ -2170,8 +2657,34 @@ function pasang(){
       b.classList.add("active");
       document.getElementById("tab-"+b.dataset.tab).classList.add("active");
       if(b.dataset.tab === "penyelia") muatPenyelia();
+      if(b.dataset.tab === "pemantau") bukaTabPemantau();
     };
   });
+  /* tab Pemantau */
+  document.getElementById("pem-borang").onsubmit = ev => { ev.preventDefault(); simpanPemantau(); };
+  document.getElementById("pem-batal").onclick = pemBorangKosong;
+  document.getElementById("pem-cari-sekolah").oninput = lukisSekolahPemantau;
+  document.getElementById("pem-senarai-sekolah").onchange = e => {
+    const c = e.target.closest("input[data-pem-kod]");
+    if(!c) return;
+    if(c.checked) PEM.dipilih.add(c.dataset.pemKod); else PEM.dipilih.delete(c.dataset.pemKod);
+    lukisDipilihPemantau();
+  };
+  document.getElementById("pem-dipilih").onclick = e => {
+    const semua = e.target.closest("[data-pem-buang-semua]"), b = e.target.closest("[data-pem-buang]");
+    if(semua) PEM.dipilih.clear(); else if(b) PEM.dipilih.delete(b.dataset.pemBuang); else return;
+    lukisSekolahPemantau();
+  };
+  document.getElementById("pem-muat").onclick = muatSenaraiPemantau;
+  document.getElementById("pem-muat-papan").onclick = muatPapanPemantau;
+  document.getElementById("pem-agih").onclick = agihSekolahPemantau;
+  document.getElementById("pem-cari").oninput = lukisSenaraiPemantau;
+  document.getElementById("pem-tbl").onclick = e => {
+    const s = e.target.closest("[data-pem-sunting]"), h = e.target.closest("[data-pem-padam]");
+    const g = e.target.closest("[data-pem-luar]");
+    if(g) luarPemantau(g.dataset.pemLuar, g.dataset.benar);
+    else if(s) suntingPemantau(s.dataset.pemSunting); else if(h) padamPemantau(h.dataset.pemPadam);
+  };
   document.getElementById("pen-muat").onclick = muatPenyelia;
   document.getElementById("pen-cari").oninput = lukisPenyelia;
   document.getElementById("pen-komponen").onchange = muatPenyelia;

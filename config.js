@@ -7,6 +7,8 @@
   const tempatan = location.hostname === "127.0.0.1" || location.hostname === "localhost" || location.hostname === "";
   window.KONFIG = {
     API_URL: tempatan ? API_TEMPATAN : API_ONLINE,
+    /* VERSI mesti sama dengan VERSI dalam apps-script/Code.gs dan server.js */
+    VERSI: "2026.12.10-1",
     KUNCI: KUNCI,
     GEO_RADIUS_M: 300,
     MOD: tempatan ? "tempatan" : (API_ONLINE ? "online" : "csv"),
@@ -23,6 +25,7 @@
     ["borang.html", "Pelajar", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c0-3.6 3.1-6 7-6s7 2.4 7 6"],
     ["sekolah.html", "Sekolah", "M3 20h18M6 20V9l6-4 6 4v11M10 20v-5h4v5"],
     ["pensyarah.html", "Pensyarah", "M4 6h16v11H4zM8 21h8M9 10h6M9 13h4"],
+    ["pemantau.html", "Pemantau", "M9 5H6v15h12V5h-3M9 5V4h6v1m-6 8 2 2 4-4"],
     ["jabatan.html", "Jabatan", "M9 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5 11c0-3.2 2.7-5.4 6-5.4s6 2.2 6 5.4M17 8h4M19 6v4"],
     ["admin.html", "Pentadbir", "M12 3l8 4v6c0 4.4-3.3 7.4-8 8-4.7-.6-8-3.6-8-8V7z"],
   ];
@@ -79,6 +82,21 @@
     });
 
     document.body.insertBefore(bar, document.body.firstChild);
+
+    // Telefon (<=720px): pautan navigasi dilipat ke baris kedua supaya semua pautan kelihatan
+    // tanpa menatal ke sisi (sebelum ini "Pensyarah/Pemantau/Jabatan/Pentadbir" tersembunyi).
+    if (!document.getElementById("gaya-nav-telefon")) {
+      const gaya = document.createElement("style");
+      gaya.id = "gaya-nav-telefon";
+      gaya.textContent =
+        "@media (max-width:720px){" +
+        "#nav-utama{flex-wrap:wrap;overflow-x:visible;white-space:normal;row-gap:2px;padding:6px 8px}" +
+        "#nav-utama>a{padding:7px 8px}" +
+        "#nav-utama>a:last-child{margin-right:0}" +
+        "}" +
+        "}";
+      document.head.appendChild(gaya);
+    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pasang);
