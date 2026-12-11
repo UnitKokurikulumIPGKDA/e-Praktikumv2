@@ -533,11 +533,13 @@ textarea:focus-visible,[tabindex]:focus-visible,summary:focus-visible{
 "use strict";
 const API = (window.KONFIG && window.KONFIG.API_URL) || "";
 const SESI = "pemantau-sesi-v1";
+const DRAF = "pemantau-draf-v1";      /* draf tempatan: data tidak hilang bila permohonan ditolak */
 
 let sesi = null;            // {ic, nama, jawatan, telefon, sekolah:[{kod,nama}], tukar_laluan, luar_kawasan, permohonan_luar}
 let sekolahSaya = [];       // [{kod,nama}]
 let pelajarSaya = [];       // senarai daripada pemantau_pelajar
 let aktif = null;           // pelajar yang sedang dibuka
+let kebenaranSaya = {};     // GEO-PEMANTAU: { ic_pelajar: {status, diminta} } — kebenaran luar kawasan per pelajar
 let S = null;               // keadaan borang
 let nKlik = 0;              // elak perlumbaan bila klik pantas
 
@@ -733,6 +735,7 @@ async function muat(){
     });
     sekolahSaya = Object.keys(peta).sort().map(k => peta[k]);
     $("kira-sekolah").textContent = sekolahSaya.length + " sekolah ditetapkan · " + pelajarSaya.length + " pelajar";
+    await muatKebenaran();
     lukisStatusLuar();
     lukisSenarai();
   }catch(e){
@@ -826,6 +829,8 @@ async function bukaBorang(p){
   const n = ++nKlik;
   aktif = p;
   lukisSenarai();
+  await muatKebenaran();          /* GEO-PEMANTAU: status kebenaran luar kawasan bagi pelajar ini */
+  if(n !== nKlik) return;
   $("zon-kosong").hidden = true;
   $("zon-isi").hidden = false;
   $("zon-isi").innerHTML = '<div class="card kosong">Memuat borang ' + labelBorang(p) + "…</div>";
@@ -843,6 +848,13 @@ async function bukaBorang(p){
     return;
   }
   S = isiDaripadaRekod(d.pemantauan || null, p);
+  /* Draf tempatan dipulihkan hanya jika ia lebih baharu daripada rekod yang tersimpan. */
+  const draf = bacaDraf(p.ic);
+  const dikemas = (d.pemantauan && d.pemantauan.dikemas) ? Date.parse(d.pemantauan.dikemas) : 0;
+  if(draf){
+    if(!dikemas || (draf.masa || 0) > dikemas) pulihDraf(p);
+    else buangDraf(p.ic);
+  }
   lukisBorang();
 }
 
@@ -1072,7 +1084,7 @@ $("zon-isi").addEventListener("click", (e) => {
   const pf = e.target.closest("[data-portfolio]");
   if(pf){ tukejPortfolio(pf); return; }
   if(e.target.closest("#btn-simpan")){ simpan(); return; }
-  if(e.target.closest("#btn-minta-luar")){ mintaLuar(); return; }
+  if(e.target.closest("[data-minta-luar]") || e.target.closest("#btn-minta-luar")){ mintaLuar(); return; }
   if(e.target.closest("#btn-cetak")){ window.print(); return; }
   if(e.target.closest("#btn-semula")){ muatSemula(); return; }
 });
@@ -1080,6 +1092,12 @@ $("zon-isi").addEventListener("click", (e) => {
 $("zon-isi").addEventListener("keydown", (e) => {
   if((e.key === " " || e.key === "Enter") && e.target.matches("td.pilih")){ e.preventDefault(); tukej(e.target); }
 });
+
+/* DRAF tempatan: setiap perubahan borang disimpan dalam pelayar (debounce 400 ms).
+   Data yang diisi kekal walaupun simpan ditolak kerana di luar kawasan / permohonan ditolak pentadbir. */
+$("zon-isi").addEventListener("input", jadualDraf, true);
+$("zon-isi").addEventListener("click", jadualDraf, true);
+$("zon-isi").addEventListener("change", jadualDraf, true);
 
 $("zon-isi").addEventListener("input", (e) => {
   const t = e.target;
@@ -1144,37 +1162,114 @@ function ringkasMasa(iso){
   return dua(d.getDate()) + "/" + dua(d.getMonth() + 1) + "/" + d.getFullYear() + " " + dua(d.getHours()) + ":" + dua(d.getMinutes());
 }
 
+/* GEO-PEMANTAU: kebenaran luar kawasan DIMINTA BAGI SETIAP PELAJAR.
+   kebenaranSaya = { ic_pelajar: {status:"lulus"|"menunggu"|"tolak", diminta} } */
+function statusLuarPelajar(ic){
+  const r = (ic && kebenaranSaya[ic]) || null;
+  return r ? String(r.status || "") : "";
+}
+
+async function muatKebenaran(){
+  if(!sesi) return;
+  try{
+    const d = await api("kebenaran_luar", { ic_pemantau: sesi.ic });
+    const peta = {};
+    ((d && d.kebenaran) || []).forEach(function(r){
+      peta[String(r.ic_pelajar)] = { status: String(r.status || ""), diminta: String(r.diminta || "") };
+    });
+    kebenaranSaya = peta;
+  }catch(e){ kebenaranSaya = kebenaranSaya || {}; }   /* senyap: tidak menghalang borang dalam kawasan */
+  lukisStatusLuar();
+}
+
 function lukisStatusLuar(){
   const el = $("status-luar");
   if(!el) return;
-  if(sesi && sesi.luar_kawasan === "ya") el.innerHTML = '<span class="pill ok">Dibenarkan mengisi di luar kawasan 100 m</span>';
-  else if(sesi && sesi.permohonan_luar) el.innerHTML = '<span class="pill warn">Permohonan luar kawasan: menunggu kelulusan pentadbir</span>';
-  else el.innerHTML = "";
+  const st = aktif ? statusLuarPelajar(aktif.ic) : "";
+  let pil = "";
+  if(st === "lulus") pil = '<span class="pill ok">Dibenarkan mengisi di luar kawasan 100 m — pelajar ini sahaja</span>';
+  else if(st === "menunggu") pil = '<span class="pill warn">Permohonan luar kawasan pelajar ini: menunggu kelulusan pentadbir</span>';
+  else if(st === "tolak") pil = '<span class="pill bad">Permohonan luar kawasan pelajar ini ditolak pentadbir — data yang diisi masih tersimpan sebagai draf</span>';
+  /* Butang permohonan sentiasa ada di sini (bukan hanya selepas simpan gagal) supaya ia kelihatan juga pada telefon. */
+  el.innerHTML = pil + butangLuar();
 }
 
 function butangLuar(){
-  if(sesi.luar_kawasan === "ya") return "";          // pelayan tidak menolak jika sudah dibenarkan
-  if(sesi.permohonan_luar) return ' <span class="pill warn skrin-sahaja">Menunggu kelulusan pentadbir (permohonan ' + esc(ringkasMasa(sesi.permohonan_luar)) + ")</span>";
-  return ' <button class="btn-quiet skrin-sahaja" id="btn-minta-luar" type="button">Minta kebenaran khusus</button>';
+  if(!aktif) return "";
+  const st = statusLuarPelajar(aktif.ic);
+  if(st === "lulus") return "";                       /* pelayan membenarkan pelajar ini */
+  if(st === "menunggu"){
+    const r = kebenaranSaya[aktif.ic] || {};
+    return ' <span class="pill warn skrin-sahaja">Menunggu kelulusan pentadbir' +
+      (r.diminta ? " (permohonan " + esc(ringkasMasa(r.diminta)) + ")" : "") + "</span>";
+  }
+  return ' <button class="btn-quiet skrin-sahaja btn-minta-luar" type="button" data-minta-luar="1">Minta kebenaran khusus untuk pelajar ini</button>';
 }
 
 async function mintaLuar(){
-  if(!sesi) return;
-  const m = $("msg-simpan"), b = $("btn-minta-luar");
-  if(b) b.disabled = true;
+  if(!sesi || !aktif) return;
+  const m = $("msg-simpan");
+  const bs = Array.prototype.slice.call(document.querySelectorAll("[data-minta-luar], #btn-minta-luar"));
+  bs.forEach(function(x){ x.disabled = true; });
+  let sebab = "";
+  try{ sebab = window.prompt("Sebab permohonan kebenaran luar kawasan bagi " + (aktif.nama || "pelajar ini") +
+    " (" + (aktif.sekolah || "sekolah berkenaan") + ") — pilihan:", "") || ""; }
+  catch(e){ sebab = ""; }
   try{
-    const d = await api("pemantau_minta_luar", { ic_pemantau: sesi.ic });
+    const d = await api("pemantau_minta_luar", { ic_pemantau: sesi.ic, ic_pelajar: aktif.ic, sebab: sebab });
     if(d.ralat){ m.className = "msg bad"; m.textContent = d.ralat; return; }
-    sesi.luar_kawasan = String(d.luar_kawasan || "tidak");
-    sesi.permohonan_luar = String(d.permohonan_luar || "");
-    simpanSesi(sesi); lukisStatusLuar();
+    kebenaranSaya[aktif.ic] = { status: String(d.status || "menunggu"),
+                                diminta: (d.kebenaran && d.kebenaran.diminta) || "" };
+    lukisStatusLuar();
     m.className = "msg";
-    m.innerHTML = sesi.luar_kawasan === "ya"
-      ? "Anda telah dibenarkan mengisi di luar kawasan. Tekan Simpan semula."
-      : "Permohonan kebenaran khusus telah dihantar kepada pentadbir pada " + esc(ringkasMasa(sesi.permohonan_luar)) +
-        ". Tunggu sehingga pentadbir meluluskannya, kemudian tekan Simpan semula.";
+    m.innerHTML = (String(d.status) === "lulus")
+      ? "Kebenaran bagi pelajar ini sudah diluluskan. Tekan Simpan semula."
+      : "Permohonan kebenaran khusus bagi " + esc(aktif.nama || "pelajar ini") +
+        " telah dihantar kepada pentadbir." + (d.nota ? " " + esc(d.nota) : "") +
+        " Tunggu kelulusan, kemudian tekan Simpan semula.";
   }catch(e){ m.className = "msg bad"; m.textContent = "Gagal menghantar permohonan: " + e.message; }
-  finally{ if(b) b.disabled = false; }
+  finally{ bs.forEach(function(x){ x.disabled = false; }); }
+}
+
+/* ---- draf tempatan: data yang diisi TIDAK hilang walaupun permohonan luar kawasan ditolak ---- */
+function bacaDraf(ic){
+  if(!ic) return null;
+  try{
+    const semua = JSON.parse(localStorage.getItem(DRAF) || "{}");
+    const d = semua[String(ic)] || null;
+    if(!d || !d.S) return null;
+    if(Date.now() - (d.masa || 0) > 14 * 24 * 60 * 60 * 1000) return null;
+    return d;
+  }catch(e){ return null; }
+}
+function simpanDraf(){
+  if(!sesi || !aktif || !S) return;
+  try{
+    const semua = JSON.parse(localStorage.getItem(DRAF) || "{}");
+    semua[String(aktif.ic)] = { masa: Date.now(), S: S };
+    localStorage.setItem(DRAF, JSON.stringify(semua));
+  }catch(e){}
+}
+function buangDraf(ic){
+  try{
+    const semua = JSON.parse(localStorage.getItem(DRAF) || "{}");
+    if(ic) delete semua[String(ic)]; else { for(const k in semua) delete semua[k]; }
+    localStorage.setItem(DRAF, JSON.stringify(semua));
+  }catch(e){}
+}
+let drafTimer = null;
+function jadualDraf(){ clearTimeout(drafTimer); drafTimer = setTimeout(simpanDraf, 400); }
+function pulihDraf(p){
+  const d = bacaDraf(p && p.ic);
+  if(!d) return false;
+  S = d.S;
+  const m = $("msg-simpan");
+  if(m){
+    m.className = "msg";
+    m.textContent = "Draf tempatan dipulihkan (disimpan " +
+      ringkasMasa(new Date(d.masa).toISOString()) + "). Tekan Simpan untuk menghantar semula.";
+  }
+  return true;
 }
 
 /* ---- simpan / muat semula ---- */
@@ -1207,7 +1302,7 @@ async function simpan(){
     }
     /* GEO-PEMANTAU: kemas kini status kebenaran khusus daripada rekod yang disimpan */
     const luar = d.pemantauan && d.pemantauan.luar_kawasan === "ya";
-    if(luar){ sesi.luar_kawasan = "ya"; sesi.permohonan_luar = ""; simpanSesi(sesi); lukisStatusLuar(); }
+    if(luar && aktif){ kebenaranSaya[aktif.ic] = { status: "lulus", diminta: "" }; lukisStatusLuar(); }
     aktif.sedia = true;
     m.className = "msg ok";
     m.textContent = "Borang " + S.borang + " disimpan pada " + jamIni() + "." +
@@ -1243,6 +1338,70 @@ async function muatSemula(){
     }
     else buka();
   }
+})();
+</script>
+<style id="gaya-cetak-menu">
+  /* CETAK v1: menu cetakan untuk simpanan (tambahan sahaja) */
+  .cetak-sahaja{display:none}
+  @media print{
+    .cetak-sahaja{display:block!important}
+    .cetak-meta{font-size:9pt;color:#333;margin:0 0 3mm}
+    .cetak-jangan{display:none!important}
+    header.portal{display:none!important}
+  }
+</style>
+<script>
+/* ===== CETAK v1 — 2026.12.11-3 (tambahan sahaja; id/fungsi sedia ada tidak diubah) ===== */
+(function () {
+  var VERSI_CETAK = "2026.12.11-3";
+  var HOS = "header.portal";
+  var TAJUK = "Borang Pemantauan Praktikum — IPG Kampus Darulaman";
+  function tarikhCetak() {
+    var d = new Date();
+    var bulan = ["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"];
+    return d.getDate() + " " + bulan[d.getMonth()] + " " + d.getFullYear();
+  }
+  function bina() {
+    if (document.getElementById("cetak-btn")) return;
+    var hos = document.querySelector(HOS);
+    if (!hos) return;
+    var utama = document.querySelector("main") || document.body;
+    if (!document.getElementById("cetak-tajuk")) {
+      var t = document.createElement("div");
+      t.id = "cetak-tajuk";
+      t.className = "cetak-sahaja";
+      var h = document.createElement("h2");
+      h.textContent = TAJUK;
+      var m = document.createElement("div");
+      m.className = "cetak-meta";
+      m.textContent = "Dicetak " + tarikhCetak() + " · versi " + VERSI_CETAK;
+      t.appendChild(h); t.appendChild(m);
+      utama.insertBefore(t, utama.firstChild);
+    }
+    var b = document.createElement("button");
+    b.type = "button";
+    b.id = "cetak-btn";
+    b.className = "btn-quiet cetak-jangan";
+    b.textContent = "Cetak";
+    b.title = "Cetak halaman ini (A4)";
+    b.setAttribute("aria-label", "Cetak halaman ini");
+    b.addEventListener("click", function () { window.print(); });
+    hos.appendChild(b);
+    /* halaman berkunci log masuk: butang hanya selepas pemantau log masuk */
+    var pintu = document.getElementById("pintu");
+    if (pintu) {
+      var nilaiKunci = function () {
+        var terkunci = !pintu.hidden && getComputedStyle(pintu).display !== "none";
+        b.style.display = terkunci ? "none" : "";
+      };
+      nilaiKunci();
+      if (window.MutationObserver) {
+        new MutationObserver(nilaiKunci).observe(pintu, { attributes: true, attributeFilter: ["hidden", "style", "class"] });
+      }
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bina);
+  else bina();
 })();
 </script>
 </body>
