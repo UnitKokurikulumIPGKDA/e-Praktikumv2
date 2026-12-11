@@ -2517,7 +2517,7 @@ async function bukaTabPemantau(){
 }
 pemBorangKosong();
 
-const VERSI_ADMIN = "2026.12.11-5";   /* mesti sama dengan VERSI dalam config.js / Code.gs */
+const VERSI_ADMIN = "2026.12.11-7";   /* mesti sama dengan VERSI dalam config.js / Code.gs */
 
 function capVersi(){
   const el = document.getElementById("cap-versi");
@@ -4172,6 +4172,8 @@ async function rumMuatData(){
   const st = document.getElementById("rum-status");
   st.textContent = "Memuat data…";
   const ralat = [];
+  /* segerakkan penempatan terkini daripada pelayan supaya kiraan sekolah tepat */
+  try{ await terapkanPenempatanPusat(true); }catch(e){ ralat.push("penempatan: " + e.message); }
   try{
     const sel = await fetch(uaksiLuar("seliaan_semua") + "&komponen=", {cache:"no-store"}).then(r => r.json());
     RUM.penyelia = {};
@@ -4216,12 +4218,33 @@ function isiPenapisRumusan(){
   isi("rum-kursus", [...new Set(state.pelajar.map(p => p.komponen).filter(Boolean))].sort().map(v => [v, v]), "Semua kursus");
 }
 
+function rumSekolahSkop(){
+  const daerah = nilai("rum-daerah");
+  return state.sekolah.filter(s => s.kod && (!daerah || s.pd === daerah));
+}
+/* Kiraan sekolah: sekolah dipilih (pilihan 1-3) oleh pelajar yang ditapis, daripada jumlah sekolah dalam skop */
+function rumSekolahStat(senarai){
+  const skop = rumSekolahSkop();
+  const dipilih = {}, ditempat = {};
+  senarai.forEach(p => {
+    new Set((p.pilihan || []).filter(Boolean)).forEach(k => { dipilih[k] = (dipilih[k] || 0) + 1; });
+    if (p.sekolah) ditempat[p.sekolah] = (ditempat[p.sekolah] || 0) + 1;
+  });
+  return {
+    skop, dipilih, ditempat,
+    dipilihKira: skop.filter(s => dipilih[s.kod]).length,
+    ditempatKira: skop.filter(s => ditempat[s.kod]).length
+  };
+}
 function rumRingkasan(senarai){
   const ada = fn => senarai.filter(fn).length;
+  const st = rumSekolahStat(senarai);
   return [
     ["Pelajar dipaparkan", senarai.length],
+    ["Sekolah dipilih (daripada jumlah sekolah dalam senarai)", st.dipilihKira + " / " + st.skop.length],
+    ["Sekolah akan menerima pelajar ini", st.ditempatKira],
     ["Telah memilih", ada(p => (p.pilihan || []).some(Boolean))],
-    ["Ditempatkan", ada(p => !!p.sekolah)],
+    ["Pelajar sudah ditetapkan sekolah", ada(p => !!p.sekolah)],
     ["Ada penyelia major", ada(p => rumPenyeliaUntuk(p).teras.length > 0)],
     ["Telah dipantau", ada(p => rumPemantauUntuk(p).length > 0)],
     ["Perjalanan lengkap (4/4)", ada(p => rumTahap(p).every(t => t.ok))]
@@ -4230,20 +4253,19 @@ function rumRingkasan(senarai){
 function rumTilesHTML(tiles){
   return `<div class="rum-tiles">` + tiles.map(([k, v]) => `<div class="rum-tile"><b>${v}</b><span>${k}</span></div>`).join("") + `</div>`;
 }
+/* Jadual sekolah: hanya sekolah yang dipilih atau menerima pelajar dalam senarai */
 function rumSekolahJadualHTML(senarai){
-  const kum = {};
-  senarai.forEach(p => {
-    const k = p.sekolah || "";
-    const s = rumSekolah(k);
-    const o = kum[k] || (kum[k] = { nama: s ? s.nama : "Belum ditempatkan", daerah: s ? s.pd : "—", bil: 0, pen: 0, pem: 0 });
-    o.bil++;
-    if (rumPenyeliaUntuk(p).teras.length) o.pen++;
-    if (rumPemantauUntuk(p).length) o.pem++;
-  });
-  const baris = Object.values(kum).sort((a, b) => a.nama.localeCompare(b.nama))
-    .map(o => `<tr><td>${esc(o.nama)}</td><td>${esc(o.daerah)}</td><td>${o.bil}</td><td>${o.pen}</td><td>${o.pem}</td></tr>`).join("");
-  return `<table><thead><tr><th>Sekolah</th><th>Daerah</th><th>Pelajar</th><th>Ada penyelia major</th><th>Dipantau</th></tr></thead>` +
-         `<tbody>${baris}</tbody></table>`;
+  const st = rumSekolahStat(senarai);
+  const baris = st.skop
+    .filter(s => st.dipilih[s.kod] || st.ditempat[s.kod])
+    .sort((x, y) => x.nama.localeCompare(y.nama))
+    .map(s => {
+      const pen = senarai.filter(p => p.sekolah === s.kod && rumPenyeliaUntuk(p).teras.length).length;
+      const pem = senarai.filter(p => p.sekolah === s.kod && rumPemantauUntuk(p).length).length;
+      return `<tr><td>${esc(s.nama)}</td><td>${esc(s.pd)}</td><td>${st.dipilih[s.kod] || 0}</td><td>${st.ditempat[s.kod] || 0}</td><td>${pen}</td><td>${pem}</td></tr>`;
+    }).join("");
+  return `<table><thead><tr><th>Sekolah</th><th>Daerah</th><th>Dipilih oleh (pelajar)</th><th>Ditempatkan</th><th>Ada penyelia major</th><th>Dipantau</th></tr></thead>` +
+         `<tbody>${baris || '<tr><td colspan="6" style="color:var(--muted)">Tiada sekolah berkaitan dengan penapis.</td></tr>'}</tbody></table>`;
 }
 
 function rumLukis(){
