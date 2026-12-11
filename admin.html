@@ -2,6 +2,7 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8">
+<meta name="versi-halaman" content="2026.12.11-4">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penempatan Praktikum IPDA</title>
 <style>
@@ -529,6 +530,132 @@ textarea:focus-visible,[tabindex]:focus-visible,summary:focus-visible{
   outline-offset:2px !important;
   box-shadow:0 0 0 6px #f2b705 !important;
 }
+
+/* ===== CETAK v1 (2026.12.11-4): menu cetak + dokumen laporan sekolah ===== */
+#cetak-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 2px}
+#cetak-menu{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  background:#dbe9f8;border:1px solid #8fb0d2;border-radius:10px;padding:10px 12px;
+  color:#16324f
+}
+#cetak-menu[hidden]{display:none!important}
+#cetak-menu .cetak-label{font-size:12.5px;font-weight:700;color:#0b2f55}
+#cetak-menu select{
+  font:inherit;font-size:13px;padding:6px 8px;border:1px solid #8fb0d2;border-radius:8px;
+  background:#ffffff;color:#16324f;min-width:240px;max-width:100%
+}
+#cetak-status{font-size:12.5px;color:#24405a}
+/* dokumen laporan: tersembunyi di skrin */
+#cetak-dokumen{display:none}
+#cetak-ukur{position:absolute;left:-10000px;top:0;width:695px}
+#cetak-dokumen .cetak-lembar{
+  position:relative;box-sizing:border-box;width:184mm;height:260mm;padding:0 0 16mm 0;
+  background:#ffffff;color:#000000;font-size:9pt;
+  break-after:page;page-break-after:always
+}
+#cetak-dokumen .cetak-lembar:last-child{break-after:auto;page-break-after:auto}
+#cetak-dokumen h1{font-size:16pt;margin:0 0 5mm;color:#000}
+#cetak-dokumen .cetak-sub{font-size:11pt;margin:0 0 2mm;color:#000}
+#cetak-dokumen .cetak-meta{font-size:9pt;color:#333}
+#cetak-dokumen .cetak-nama-sekolah{
+  font-size:13pt;margin:0 0 2mm;padding-bottom:1mm;
+  border-bottom:1.5pt solid #000;color:#000
+}
+#cetak-dokumen .cetak-nama-sekolah.kecil{font-size:9.5pt;font-weight:600}
+#cetak-dokumen .cetak-pemantau{font-size:9.5pt;margin:0 0 3mm;color:#000}
+#cetak-dokumen table{width:100%;border-collapse:collapse;font-size:8.5pt;table-layout:fixed}
+#cetak-dokumen thead{display:table-header-group}
+#cetak-dokumen th,#cetak-dokumen td{
+  border:1px solid #000;padding:2pt 3pt;vertical-align:top;overflow-wrap:anywhere;color:#000;background:#fff
+}
+#cetak-dokumen th{
+  background:#e6e6e6;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:700
+}
+#cetak-dokumen .cetak-pengaki{
+  position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:4mm;
+  border-top:1px solid #000;padding-top:1.5mm;font-size:8pt;color:#000
+}
+@media print{
+  @page{size:A4 portrait;margin:13mm 13mm}
+  body.mod-cetak > *:not(#cetak-dokumen){display:none!important}
+  body.mod-cetak #cetak-dokumen{display:block!important}
+  body.mod-cetak{background:#fff!important}
+}
+#cetak-btn{min-height:34px;padding:6px 12px;font-size:13px;display:inline-flex;align-items:center}
+
+/* ===== CETAK v1b: cetakan paparan admin (semua tab) ===== */
+#cetak-rail{margin-top:8px;width:100%;justify-content:flex-start}
+@media print{
+  @page{size:A4 portrait;margin:13mm 13mm}
+  html,body{background:#fff!important;background-image:none!important;color:#000!important;font-size:10.5pt}
+  aside.rail,.rail,.rail-foot,.tab-login,header,#cetak-bar,#cetak-menu,#cetak-btn,#cetak-rail,
+  .cetak-jangan,button,.btn,.btn-quiet,.btn-mini,.btn-aksen,.toast,.banner{display:none!important}
+  main{max-width:none!important;margin:0!important;padding:0!important}
+  .view:not(.active){display:none!important}
+  .view.active{display:block!important}
+  .card,.panel,.view-head,.kad-angka,.kad-angka .nilai{
+    background:#fff!important;border:1px solid #000!important;box-shadow:none!important;
+    color:#000!important;border-radius:0!important
+  }
+  h1,h2,h3,.card>h2,.card>h3{
+    background:#fff!important;color:#000!important;box-shadow:none!important;
+    padding:0!important;margin:0 0 5pt!important;font-size:12.5pt
+  }
+  .card>h2,.card>h3{border-bottom:1.4pt solid #000;padding-bottom:2pt!important}
+  table{width:100%!important;border-collapse:collapse!important;font-size:9pt!important}
+  thead{display:table-header-group!important}
+  th,td{border:1px solid #000!important;color:#000!important;background:#fff!important;padding:2pt 3pt!important}
+  th{background:#e6e6e6!important;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  tbody tr:nth-child(even) td{background:#fff!important}
+  .pill{border:1px solid #000!important;background:#fff!important;color:#000!important}
+  .hint,.sub,.muted,.help,.stat{color:#000!important}
+  .jadual-skrol{overflow:visible!important;max-height:none!important}
+}
+
+/* ===== CETAK v3: teks hitam atas putih (cetakan sahaja) ===== */
+@media print{
+  body *{color:#000!important;text-shadow:none!important;box-shadow:none!important;background-image:none!important}
+  .card,.panel,.kad-angka,.kad-angka .nilai,.view-head,.pill,.badge,.cip,.mark,.brand-mark,
+  .murid,.sek,.choice,.kotak,.pintu,.pintu-kad,.ident div,.lokasi,.banner{
+    background-color:#ffffff!important;border-color:#000000!important;color:#000000!important
+  }
+  th,thead th,table th{background-color:#e6e6e6!important;color:#000000!important;border-color:#000000!important}
+  .card>h2,.card>h3,h1,h2,h3{background-color:#ffffff!important;color:#000000!important;border-color:#000000!important}
+  a{color:#000000!important;text-decoration:underline}
+}
+
+/* ===== CETAK v4: buang nav global (disuntik config.js) + jadual putih ===== */
+@media print{
+  nav#nav-utama,#nav-utama{display:none!important}
+  tbody tr,tbody tr:nth-child(even),tbody td,tbody tr:hover,tbody tr:hover td{background-color:#ffffff!important}
+  .mark,.brand-mark,.who,.lead{color:#000!important;background-color:#ffffff!important}
+}
+/* ---- Rumusan (dashboard & cetakan) ---- */
+.rum-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0 14px}
+.rum-tile{border:1px solid var(--rule-2);border-radius:10px;padding:10px 12px;background:var(--surface)}
+.rum-tile b{display:block;font-size:20px;color:var(--ink)}
+.rum-tile span{font-size:12px;color:var(--muted)}
+.rum-pilih{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px}
+#rum-cetak-kawasan{display:none}
+#rum-cetak-kawasan table{width:100%;border-collapse:collapse;font-size:11.5px;position:static}
+#rum-cetak-kawasan th,#rum-cetak-kawasan td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top;color:#000}
+#rum-cetak-kawasan thead th{background:#eee;position:static}
+#rum-cetak-kawasan h2{margin:0 0 6px;font-size:16px;color:#000}
+#rum-cetak-kawasan h3{margin:12px 0 6px;font-size:13px;color:#000}
+#rum-cetak-kawasan .rum-tile{border:1px solid #bbb;background:#fff}
+#rum-cetak-kawasan .rum-tile b{color:#000}
+#rum-cetak-kawasan .rum-tile span{color:#333}
+.rum-kv th{width:34%;background:#f4f4f4}
+.rum-tajuk{font-size:12px;margin-bottom:10px;color:#000}
+.rum-stage{margin:4px 0 0;padding-left:18px;font-size:12px}
+@media print{
+  @page{size:A4;margin:12mm}
+  body *{visibility:hidden !important}
+  #rum-cetak-kawasan, #rum-cetak-kawasan *{visibility:visible !important}
+  #rum-cetak-kawasan{display:block !important;position:absolute;left:0;top:0;width:100%;background:#fff}
+  .rum-halaman{page-break-after:always;break-after:page}
+  .rum-halaman:last-child{page-break-after:auto;break-after:auto}
+}
 </style>
 </head>
 <body>
@@ -589,6 +716,10 @@ textarea:focus-visible,[tabindex]:focus-visible,summary:focus-visible{
       <button data-tab="laporan">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M7 19V9"/><path d="M12 19V5"/><path d="M17 19v-7"/></svg>
         Laporan
+      </button>
+      <button data-tab="rumusan">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 9h8"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+        Rumusan
       </button>
     </nav>
     <div class="filters">
@@ -879,6 +1010,72 @@ textarea:focus-visible,[tabindex]:focus-visible,summary:focus-visible{
       </div>
     </section>
 
+    <section id="tab-rumusan" class="view">
+      <div class="view-head">
+        <div>
+          <h1>Rumusan</h1>
+          <p>Dashboard perjalanan praktikum setiap pelajar, dengan penapis sekolah, kursus dan daerah. Boleh dicetak keseluruhan, individu atau dashboard sahaja.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Penapis</h2>
+        <div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:10px">
+          <label class="fld" style="max-width:200px">Daerah
+            <select id="rum-daerah"><option value="">Semua daerah</option></select>
+          </label>
+          <label class="fld" style="max-width:300px">Sekolah
+            <select id="rum-sekolah"><option value="">Semua sekolah</option></select>
+          </label>
+          <label class="fld" style="max-width:220px">Kursus / komponen
+            <select id="rum-kursus"><option value="">Semua kursus</option></select>
+          </label>
+          <label class="fld" style="max-width:220px">Cari nama / IC / matrik
+            <input id="rum-cari" type="search" placeholder="Taip untuk cari">
+          </label>
+          <span class="spacer"></span>
+          <button class="btn-quiet" id="rum-muat" type="button">Muat semula data</button>
+          <span class="stat" id="rum-status">—</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Dashboard perjalanan</h2>
+        <div id="rum-dashboard"></div>
+      </div>
+      <div class="card">
+        <h2>Cetakan</h2>
+        <div class="row" style="flex-wrap:wrap;gap:12px">
+          <label class="fld" style="max-width:380px">Jenis cetakan
+            <select id="rum-jenis">
+              <option value="keseluruhan">Keseluruhan — jadual semua pelajar mengikut penapis</option>
+              <option value="individu">Individu — satu halaman lengkap bagi setiap pelajar</option>
+              <option value="dashboard">Dashboard sahaja</option>
+            </select>
+          </label>
+        </div>
+        <p class="help">Pilih bahagian yang hendak dicetak (untuk jadual keseluruhan dan halaman individu):</p>
+        <div class="rum-pilih" id="rum-pilihan">
+          <label class="inline"><input type="checkbox" data-bahagian="asas" checked> Maklumat asas</label>
+          <label class="inline"><input type="checkbox" data-bahagian="sekolah" checked> Sekolah &amp; daerah</label>
+          <label class="inline"><input type="checkbox" data-bahagian="penyelia" checked> Penyelia major &amp; elektif</label>
+          <label class="inline"><input type="checkbox" data-bahagian="pemantau" checked> Pemantau &amp; borang A-1/A-2</label>
+          <label class="inline"><input type="checkbox" data-bahagian="perjalanan" checked> Perjalanan praktikum</label>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="rum-cetak" type="button">Cetak</button>
+          <span class="stat" id="rum-cetak-info"></span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Senarai pelajar</h2>
+        <p class="help">Tekan "Cetak individu" pada mana-mana baris untuk mencetak satu pelajar sahaja, mengikut pilihan bahagian di atas.</p>
+        <div class="panel" style="max-height:52vh;margin-top:10px">
+          <table id="rum-tbl"><thead><tr>
+            <th>Pelajar</th><th>Opsyen</th><th>Komponen</th><th>Sekolah</th><th>Daerah</th>
+            <th>Penyelia major</th><th>Pemantauan</th><th>Tahap</th><th></th>
+          </tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </section>
     <section id="tab-laporan" class="view">
       <div class="view-head">
         <div>
@@ -967,6 +1164,32 @@ textarea:focus-visible,[tabindex]:focus-visible,summary:focus-visible{
           <button class="btn-quiet" id="pem-muat-papan">Muat semula papan</button>
           <button class="btn-aksen" id="pem-agih">Agih semula sekolah</button>
           <span class="stat" id="pem-papan-status">—</span>
+        </div>
+        <div class="card cetak-jangan" style="margin:0 0 10px">
+          <div class="row">
+            <label class="fld" style="max-width:420px">Kunci data pentadbir (KUNCI_DATA)
+              <input type="password" id="kunci-input" placeholder="Tampal nilai daripada tunjukKunciData()" autocomplete="off">
+            </label>
+            <button class="btn" type="button" id="kunci-simpan">Simpan kunci</button>
+            <button class="btn-quiet" type="button" id="kunci-padam">Padam kunci</button>
+            <span class="spacer"></span>
+            <span class="stat" id="kunci-status">—</span>
+          </div>
+          <p class="help">Jalankan <b>tunjukKunciData()</b> dalam editor Apps Script, salin nilai <b>KUNCI_DATA</b> dan tampal di sini. Kunci disimpan dalam pelayar ini sahaja — ia tidak dimuat naik ke GitHub, jadi data pelajar kekal terlindung.</p>
+        </div>
+        <div id="cetak-bar" class="cetak-jangan">
+          <button class="btn-quiet" type="button" id="cetak-btn" title="Menu cetakan laporan (A4)" aria-expanded="false" aria-controls="cetak-menu">Cetak</button>
+          <div id="cetak-menu" role="group" aria-label="Pilihan cetakan" hidden>
+            <span class="cetak-label">Laporan ikut sekolah:</span>
+            <button class="btn-quiet" type="button" id="cetak-semua">Cetak Semua Sekolah</button>
+            <label class="cetak-label" for="cetak-sekolah">atau pilih:</label>
+            <select id="cetak-sekolah" aria-label="Pilih sekolah untuk dicetak">
+              <option value="">— pilih sekolah —</option>
+            </select>
+            <button class="btn-aksen" type="button" id="cetak-jana">Cetak Sekolah Terpilih</button>
+            <button class="btn-mini" type="button" id="cetak-paparan">Cetak paparan semasa</button>
+          </div>
+          <span id="cetak-status" role="status"></span>
         </div>
         <p class="banner" id="pem-notis-agih" role="status" hidden></p>
         <div class="kad-angka">
@@ -1075,9 +1298,33 @@ textarea:focus-visible,[tabindex]:focus-visible,summary:focus-visible{
         </div>
         <div class="panel" style="margin-top:12px">
           <table id="pem-tbl"><thead><tr>
-            <th>Nama</th><th>No. kad pengenalan</th><th>Jawatan</th><th>Telefon</th><th>Sekolah ditetapkan</th><th>Aktif</th><th>Luar kawasan 100 m</th><th></th>
+            <th>Nama</th><th>No. kad pengenalan</th><th>Jawatan</th><th>Telefon</th><th>Sekolah ditetapkan</th><th>Aktif</th><th>Kebenaran luar kawasan</th><th></th>
           </tr></thead><tbody></tbody></table>
-          <p class="help">Pemantau hanya boleh mengisi borang dalam 100 meter dari sekolah pelajar. Jika pemantau di luar kawasan meminta kebenaran khusus, permohonannya terpapar di lajur "Luar kawasan 100 m" — tekan <b>Benar</b> untuk meluluskan atau <b>Tolak</b> untuk menolak. Kebenaran boleh dibatalkan dengan <b>Batal</b>.</p>
+          <p class="help">Pemantau hanya boleh mengisi borang dalam 100 meter dari sekolah pelajar. Kebenaran luar kawasan diminta <b>bagi setiap pelajar</b> dan diluluskan dalam kad di bawah.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Permohonan kebenaran luar kawasan 100 m</h3>
+        <div class="row">
+          <label class="fld" style="max-width:240px">Status
+            <select id="keb-tapis">
+              <option value="menunggu">Menunggu keputusan</option>
+              <option value="">Semua permohonan</option>
+              <option value="lulus">Diluluskan</option>
+              <option value="tolak">Ditolak</option>
+            </select>
+          </label>
+          <label class="fld" style="max-width:300px">Cari <input type="search" id="keb-cari" placeholder="Nama pemantau, nama pelajar atau sekolah"></label>
+          <button class="btn-quiet" id="keb-muat">Muat semula</button>
+          <span class="spacer"></span>
+          <span class="stat" id="keb-status">—</span>
+        </div>
+        <div class="panel" style="margin-top:12px">
+          <table id="keb-tbl"><thead><tr>
+            <th>Sekolah</th><th>Pelajar</th><th>Pemantau</th><th>Sebab</th><th>Diminta</th><th>Status</th><th>Tindakan</th>
+          </tr></thead><tbody></tbody></table>
+          <p class="help">Setiap kebenaran diberi <b>bagi seorang pelajar sahaja</b> dan hanya sah bagi <b>sekolah pelajar itu</b> — bukan kebenaran atas nama pemantau. Pemantau yang dibenarkan bagi pelajar A tetap tidak boleh mengisi bagi pelajar B walaupun di sekolah yang sama. Setiap permohonan dihantar melalui e-mel ke <b>uprakipgkda@moe.gov.my</b>.</p>
         </div>
       </div>
     </section>
@@ -1687,7 +1934,7 @@ function hapusPelajar(id){
 const OPSYEN_SENARAI=["Bahasa Melayu","Bahasa Inggeris (TESL)","Matematik","Sains","Pendidikan Islam",
                       "Pendidikan Khas","Prasekolah","Pendidikan Seni Visual","Bahasa Cina","Bahasa Tamil"];
 function apiURL(){ return (window.KONFIG&&window.KONFIG.API_URL)||""; }
-const KUNCI_ADMIN=(window.KONFIG&&window.KONFIG.KUNCI)||"";
+let KUNCI_ADMIN=(window.KONFIG&&window.KONFIG.KUNCI)||"";
 function uaksi(a){ return apiURL()+"?aksi="+encodeURIComponent(a)+(KUNCI_ADMIN?"&kunci="+encodeURIComponent(KUNCI_ADMIN):""); }
 /* ---------- penyelia major & elektif ---------- */
 const PEN = { senarai: [], ic: [] };
@@ -1871,6 +2118,7 @@ async function muatSenaraiPemantau(){
     PEM.siapSenarai = true;
     pemStatus("pem-status", PEM.senarai.length + " pemantau", false);
     lukisSenaraiPemantau();
+    muatKebenaranAdmin();          /* kebenaran luar kawasan: per pelajar */
   }catch(e){
     PEM.siapSenarai = false;
     pemStatus("pem-status", "Senarai pemantau tidak dapat dimuat: " + pemSebab(e) + ".", true);
@@ -1937,35 +2185,108 @@ function ringkasMasaAdmin(iso){
 function duaAdmin(n){ return String(n).padStart(2, "0"); }
 function selLuarPemantau(p){
   const ic = esc(p.ic);
-  if(String(p.luar_kawasan || "").toLowerCase() === "ya")
-    return '<span class="pill ok">dibenarkan</span> <button class="btn-quiet" data-pem-luar="' + ic + '" data-benar="tidak" title="Batalkan kebenaran mengisi di luar kawasan">Batal</button>';
-  if(p.permohonan_luar)
-    return '<span class="pill warn">memohon ' + esc(ringkasMasaAdmin(p.permohonan_luar)) + '</span> ' +
-      '<button class="btn" data-pem-luar="' + ic + '" data-benar="ya" title="Benarkan pemantau ini mengisi di luar kawasan">Benar</button> ' +
-      '<button class="btn-quiet" data-pem-luar="' + ic + '" data-benar="tidak" title="Tolak permohonan">Tolak</button>';
-  return '<span style="color:var(--muted)">—</span>';
-}
-async function luarPemantau(ic, benar){
-  const p = PEM.senarai.find(x => normIC(x.ic) === normIC(ic));
-  const nama = p ? (p.nama || ic) : ic;
-  const tanya = benar === "ya"
-    ? "Benarkan " + nama + " mengisi borang pemantauan di luar kawasan 100 meter dari sekolah?"
-    : (p && String(p.luar_kawasan || "").toLowerCase() === "ya"
-      ? "Batalkan kebenaran " + nama + " untuk mengisi di luar kawasan 100 meter?"
-      : "Tolak permohonan " + nama + " untuk mengisi di luar kawasan?");
-  if(!window.confirm(tanya)) return;
-  pemStatus("pem-status", "Menyimpan kebenaran…", false);
-  try{
-    const d = await pemHantar("pemantau_luar", { ic, benar });
-    if(!d || d.ralat || !d.ok) throw new Error((d && d.ralat) || "Jawapan pelayan tidak sah.");
-    if(p){ p.luar_kawasan = d.pemantau.luar_kawasan; p.permohonan_luar = ""; }
-    lukisSenaraiPemantau();
-    pemStatus("pem-status", d.pemantau.luar_kawasan === "ya"
-      ? nama + " dibenarkan mengisi di luar kawasan."
-      : (benar === "ya" ? "Kebenaran " + nama + " dibatalkan." : "Permohonan " + nama + " ditolak."), false);
-  }catch(e){ pemStatus("pem-status", "Kebenaran tidak dapat disimpan: " + pemSebab(e) + ".", true); }
+  const r = KEB.senarai.filter(k => normIC(k.ic_pemantau) === normIC(p.ic));
+  const tunggu = r.filter(k => k.status === "menunggu").length;
+  const lulus = r.filter(k => k.status === "lulus").length;
+  return (tunggu ? '<span class="pill warn">' + tunggu + ' menunggu</span> ' : "")
+    + (lulus ? '<span class="pill ok">' + lulus + ' pelajar</span> ' : "")
+    + '<button class="btn-quiet" data-pem-kebenaran="' + ic + '">Kebenaran</button>';
 }
 
+/* ---- kebenaran luar kawasan: SATU kebenaran bagi SETIAP pelajar (sheet Kebenaran) ---- */
+const KEB = { senarai: [], siap: false };
+function pilKebenaran(s){
+  if(s === "lulus") return '<span class="pill ok">diluluskan</span>';
+  if(s === "tolak") return '<span class="pill bad">ditolak</span>';
+  return '<span class="pill warn">menunggu</span>';
+}
+function butangKebenaran(k){
+  const icp = 'data-icp="' + esc(k.ic_pemantau) + '" data-ics="' + esc(k.ic_pelajar) + '"';
+  if(k.status === "lulus")
+    return '<button class="btn-quiet" data-keb-putus="tidak" ' + icp + ' title="Batalkan kebenaran bagi pelajar ini">Batal</button>';
+  if(k.status === "tolak")
+    return '<button class="btn-quiet" data-keb-putus="ya" ' + icp + ' title="Luluskan semula bagi pelajar ini">Luluskan</button>';
+  return '<button class="btn" data-keb-putus="ya" ' + icp + '>Lulus</button> '
+    + '<button class="btn-quiet" data-keb-putus="tidak" ' + icp + '>Tolak</button>';
+}
+function lukisKebenaran(){
+  const tb = document.querySelector("#keb-tbl tbody");
+  if(!tb) return;
+  const elCari = document.getElementById("keb-cari"), elTapis = document.getElementById("keb-tapis");
+  const q = normCari(elCari ? elCari.value : "");
+  const tapisStatus = elTapis ? elTapis.value : "";
+  const padam = k => (!tapisStatus || k.status === tapisStatus)
+    && (!q || normCari(k.nama_pemantau).includes(q) || normCari(k.nama_pelajar).includes(q)
+      || normCari(k.ic_pelajar).includes(q) || normCari(k.ic_pemantau).includes(q)
+      || normCari(k.nama_sekolah).includes(q) || normCari(k.sekolah).includes(q));
+  const baris = KEB.senarai.filter(padam);
+  tb.innerHTML = baris.map(k => `<tr>
+    <td>${esc(k.nama_sekolah || "—")}<div class="help mono">${esc(k.sekolah || "")}</div></td>
+    <td><b>${esc(k.nama_pelajar || "(nama tidak dijumpai)")}</b><div class="mono">${esc(k.ic_pelajar)}</div>
+        <div class="help">${esc([k.program, k.opsyen].filter(Boolean).join(" • ") || "—")}</div></td>
+    <td>${esc(k.nama_pemantau || k.ic_pemantau)}<div class="mono">${esc(k.ic_pemantau)}</div></td>
+    <td>${esc(k.sebab || "—")}</td>
+    <td style="white-space:nowrap">${esc(ringkasMasaAdmin(k.diminta) || "—")}${k.diputus ? '<div class="help">diputus ' + esc(ringkasMasaAdmin(k.diputus)) + "</div>" : ""}</td>
+    <td>${pilKebenaran(k.status)}</td>
+    <td style="white-space:nowrap">${butangKebenaran(k)}</td>
+  </tr>`).join("") || `<tr><td colspan="7" style="color:var(--muted)">${KEB.siap ? (q || tapisStatus ? "Tiada permohonan sepadan dengan tapisan." : "Belum ada permohonan kebenaran luar kawasan.") : "Memuat…"}</td></tr>`;
+  const tunggu = KEB.senarai.filter(k => k.status === "menunggu").length;
+  pemStatus("keb-status", KEB.siap
+    ? KEB.senarai.length + " permohonan • " + tunggu + " menunggu keputusan"
+    : "Memuat…", false);
+}
+function tumpuKebenaranPemantau(ic){
+  const p = PEM.senarai.find(x => normIC(x.ic) === normIC(ic));
+  const c = document.getElementById("keb-cari"), t = document.getElementById("keb-tapis");
+  if(c) c.value = p ? String(p.nama || "") : "";
+  if(t) t.value = "";
+  lukisKebenaran();
+  const el = document.getElementById("keb-tbl");
+  if(el && el.scrollIntoView) el.scrollIntoView({block:"center"});
+}
+async function muatKebenaranAdmin(){
+  KEB.siap = false;
+  pemStatus("keb-status", "Memuat…", false);
+  try{
+    const d = await pemHantar("kebenaran_luar", { kunci: KUNCI_ADMIN });
+    if(!d || d.ralat) throw new Error((d && d.ralat) || "Jawapan pelayan tidak sah.");
+    KEB.senarai = Array.isArray(d.kebenaran) ? d.kebenaran : [];
+    KEB.siap = true;
+    lukisKebenaran();
+    if(PEM.siapSenarai) lukisSenaraiPemantau();
+  }catch(e){
+    KEB.senarai = []; KEB.siap = true;
+    lukisKebenaran();
+    pemStatus("keb-status", "Permohonan tidak dapat dimuat: " + pemSebab(e) + ".", true);
+  }
+}
+async function putusKebenaran(icP, icS, benar){
+  const k = KEB.senarai.find(x => normIC(x.ic_pemantau) === normIC(icP) && normIC(x.ic_pelajar) === normIC(icS));
+  const namaP = (k && k.nama_pelajar) || icS;
+  const namaM = (k && k.nama_pemantau) || icP;
+  const dulu = k ? k.status : "";
+  const tanya = benar === "ya"
+    ? (k && k.status === "tolak"
+      ? "Luluskan semula kebenaran bagi " + namaP + " (pemantau " + namaM + ") di luar kawasan 100 m?"
+      : "Benarkan " + namaM + " mengisi borang bagi pelajar " + namaP + " di luar kawasan 100 meter?")
+    : (k && k.status === "lulus"
+      ? "Batalkan kebenaran " + namaM + " bagi pelajar " + namaP + "?"
+      : "Tolak permohonan " + namaM + " bagi pelajar " + namaP + "?");
+  if(!window.confirm(tanya)) return;
+  pemStatus("keb-status", "Menyimpan keputusan…", false);
+  try{
+    const d = await pemHantar("pemantau_luar",
+      { ic_pemantau: icP, ic_pelajar: icS, benar: benar, kunci: KUNCI_ADMIN });
+    if(!d || d.ralat || !d.ok) throw new Error((d && d.ralat) || "Jawapan pelayan tidak sah.");
+    await muatKebenaranAdmin();
+    const mesej = benar === "ya"
+      ? (dulu === "tolak" ? "Kebenaran bagi " + namaP + " diluluskan semula (pelajar ini sahaja)."
+        : namaP + " dibenarkan mengisi di luar kawasan (pelajar ini sahaja).")
+      : (dulu === "lulus" ? "Kebenaran bagi " + namaP + " dibatalkan."
+        : "Permohonan bagi " + namaP + " ditolak.");
+    pemStatus("keb-status", mesej, false);
+  }catch(e){ pemStatus("keb-status", "Keputusan tidak dapat disimpan: " + pemSebab(e) + ".", true); }
+}
 /* ---- borang tambah / sunting + pemilihan sekolah ---- */
 function lukisSekolahPemantau(){
   const kotak = document.getElementById("pem-senarai-sekolah");
@@ -2196,7 +2517,7 @@ async function bukaTabPemantau(){
 }
 pemBorangKosong();
 
-const VERSI_ADMIN = "2026.12.11-1";   /* mesti sama dengan VERSI dalam config.js / Code.gs */
+const VERSI_ADMIN = "2026.12.11-5";   /* mesti sama dengan VERSI dalam config.js / Code.gs */
 
 function capVersi(){
   const el = document.getElementById("cap-versi");
@@ -3092,6 +3413,7 @@ function pasang(){
       document.getElementById("tab-"+b.dataset.tab).classList.add("active");
       if(b.dataset.tab === "penyelia") muatPenyelia();
       if(b.dataset.tab === "pemantau") bukaTabPemantau();
+      if(b.dataset.tab === "rumusan") bukaRumusan();
     };
   });
   /* tab Pemantau */
@@ -3117,9 +3439,20 @@ function pasang(){
   document.getElementById("pem-cari").oninput = lukisSenaraiPemantau;
   document.getElementById("pem-tbl").onclick = e => {
     const s = e.target.closest("[data-pem-sunting]"), h = e.target.closest("[data-pem-padam]");
-    const g = e.target.closest("[data-pem-luar]");
-    if(g) luarPemantau(g.dataset.pemLuar, g.dataset.benar);
+    const g = e.target.closest("[data-pem-kebenaran]");
+    if(g) tumpuKebenaranPemantau(g.dataset.pemKebenaran);
     else if(s) suntingPemantau(s.dataset.pemSunting); else if(h) padamPemantau(h.dataset.pemPadam);
+  };
+  const kebMuat = document.getElementById("keb-muat");
+  if(kebMuat) kebMuat.onclick = muatKebenaranAdmin;
+  const kebCari = document.getElementById("keb-cari");
+  if(kebCari) kebCari.oninput = lukisKebenaran;
+  const kebTapis = document.getElementById("keb-tapis");
+  if(kebTapis) kebTapis.onchange = lukisKebenaran;
+  const kebTbl = document.getElementById("keb-tbl");
+  if(kebTbl) kebTbl.onclick = e => {
+    const b = e.target.closest("[data-keb-putus]");
+    if(b) putusKebenaran(b.dataset.icp, b.dataset.ics, b.dataset.kebPutus);
   };
   document.getElementById("pen-muat").onclick = muatPenyelia;
   document.getElementById("pen-cari").oninput = lukisPenyelia;
@@ -3427,6 +3760,608 @@ setInterval(()=>{
   });
   window.addEventListener("resize", () => { if (window.innerWidth > 900) set(false); });
 })();
+</script>
+<script>
+/* ===== CETAK v1 — BAHAGIAN 2: LAPORAN SEKOLAH (2026.12.11-4) — tambahan sahaja ===== */
+(function () {
+  var VERSI_CETAK = "2026.12.11-4";
+  var LAJUR = ["No", "Nama Pelajar", "No. Kad Pengenalan", "Program", "Opsyen",
+               "Elektif", "Pensyarah Major", "Pensyarah Minor"];
+  var LEBAR = ["5%", "20%", "14%", "12%", "12%", "11%", "13%", "13%"];
+  var HAD_PIKSEL = 900;          /* tinggi kandungan yang selamat dalam satu muka A4 */
+
+  function apiURL() {
+    return (window.KONFIG && window.KONFIG.API_URL) || "";
+  }
+  function apiKunci() {
+    return (window.KONFIG && window.KONFIG.KUNCI) || "";
+  }
+  function urlAksi(a) {
+    var k = apiKunci();
+    return apiURL() + "?aksi=" + encodeURIComponent(a) + (k ? "&kunci=" + encodeURIComponent(k) : "");
+  }
+  function medan(v) {
+    if (v === null || v === undefined) return "-";
+    var t = String(v).trim();
+    return t === "" ? "-" : t;
+  }
+  function esc(t) {
+    return String(t === null || t === undefined ? "" : t).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  var BULAN = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai",
+               "Ogos", "September", "Oktober", "November", "Disember"];
+  function tarikhPanjang() {
+    var d = new Date();
+    return d.getDate() + " " + BULAN[d.getMonth()] + " " + d.getFullYear();
+  }
+  function status(t) {
+    var e = document.getElementById("cetak-status");
+    if (e) e.textContent = t || "";
+  }
+
+  /* ---------- menu ---------- */
+  function sediaMenu() {
+    var btn = document.getElementById("cetak-btn");
+    var menu = document.getElementById("cetak-menu");
+    if (!btn || !menu) return;
+    btn.onclick = function () {
+      var buka = menu.hasAttribute("hidden");
+      if (buka) menu.removeAttribute("hidden"); else menu.setAttribute("hidden", "");
+      btn.setAttribute("aria-expanded", buka ? "true" : "false");
+      if (buka) isiDropdown();
+    };
+    var semua = document.getElementById("cetak-semua");
+    if (semua) semua.onclick = function () { jana("semua"); };
+    var janaBtn = document.getElementById("cetak-jana");
+    if (janaBtn) janaBtn.onclick = function () { jana("pilih"); };
+    var paparan = document.getElementById("cetak-paparan");
+    if (paparan) paparan.onclick = function () {
+      document.body.classList.remove("mod-cetak");
+      window.print();
+    };
+  }
+  function senaraiSekolahTempatan() {
+    try {
+      if (typeof state !== "undefined" && state && Array.isArray(state.sekolah)) return state.sekolah;
+    } catch (e) { }
+    return [];
+  }
+  function isiDropdown() {
+    var sel = document.getElementById("cetak-sekolah");
+    if (!sel || sel.options.length > 1) return;
+    var senarai = senaraiSekolahTempatan().slice();
+    if (senarai.length) { isiPilihan(sel, senarai); return; }
+    status("Memuat senarai sekolah…");
+    fetch(urlAksi("laporan_sekolah"), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var s2 = (d && Array.isArray(d.sekolah)) ? d.sekolah : [];
+        if (s2.length) { isiPilihan(sel, s2); status(""); }
+        else status("Senarai sekolah tidak tersedia pada backend.");
+      })
+      .catch(function () { status("Senarai sekolah tidak tersedia pada backend."); });
+  }
+  function isiPilihan(sel, senarai) {
+    senarai.slice().sort(function (a, b) {
+      return String(a.nama || "").localeCompare(String(b.nama || ""), "ms");
+    }).forEach(function (s) {
+      var o = document.createElement("option");
+      o.value = s.kod || "";
+      o.textContent = (s.nama || s.kod || "-") + " (" + (s.kod || "-") + ")";
+      sel.appendChild(o);
+    });
+  }
+
+  /* ---------- ambil data ---------- */
+  function jana(mod) {
+    status("Mengambil laporan…");
+    fetch(urlAksi("laporan_sekolah"), { cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (d) {
+        if (!d || d.ralat) throw new Error((d && d.ralat) ? String(d.ralat) : "respons kosong");
+        if (!Array.isArray(d.sekolah)) throw new Error("bentuk data tidak dikenali");
+        var senarai = d.sekolah.slice();
+        if (mod === "pilih") {
+          var sel = document.getElementById("cetak-sekolah");
+          var kod = sel ? String(sel.value || "") : "";
+          if (!kod) { status("Pilih satu sekolah dahulu."); return; }
+          senarai = senarai.filter(function (s) { return String(s.kod || "") === kod; });
+          if (!senarai.length) { status("Sekolah itu tiada data dalam laporan."); return; }
+        }
+        if (!senarai.length) { status("Laporan kosong — tiada sekolah."); return; }
+        binaDokumen(senarai);
+        status("Menyediakan cetakan…");
+        document.body.classList.add("mod-cetak");
+        setTimeout(function () {
+          window.print();
+          document.body.classList.remove("mod-cetak");
+          status("Cetakan sedia (" + senarai.length + " sekolah).");
+        }, 150);
+      })
+      .catch(function (e) {
+        status("Laporan belum tersedia pada backend (" + (e && e.message ? e.message : "ralat") + ").");
+      });
+  }
+
+  /* ---------- bina dokumen ---------- */
+  function binaDokumen(senarai) {
+    var lama = document.getElementById("cetak-dokumen");
+    if (lama) lama.parentNode.removeChild(lama);
+    var lamaUkur = document.getElementById("cetak-ukur");
+    if (lamaUkur) lamaUkur.parentNode.removeChild(lamaUkur);
+
+    var dok = document.createElement("div");
+    dok.id = "cetak-dokumen";
+
+    var muka = document.createElement("section");
+    muka.className = "cetak-lembar cetak-muka";
+    muka.innerHTML = '<h1>LAPORAN PENEMPATAN PRAKTIKUM MENGIKUT SEKOLAH</h1>' +
+      '<div class="cetak-sub">IPG Kampus Darulaman · Unit Praktikum</div>' +
+      '<div class="cetak-meta">Dicetak: ' + esc(tarikhPanjang()) + ' · ' +
+      senarai.length + ' sekolah · versi ' + esc(VERSI_CETAK) + '</div>' +
+      '<div class="cetak-pengaki"><span>Laporan penempatan praktikum</span>' +
+      '<span>Halaman 1</span><span>' + esc(tarikhPanjang()) + '</span></div>';
+    dok.appendChild(muka);
+
+    var ukur = document.createElement("div");
+    ukur.id = "cetak-ukur";
+    document.body.appendChild(ukur);
+
+    senarai.forEach(function (s) {
+      binaSekolah(s, dok, ukur);
+    });
+
+    if (ukur.parentNode) ukur.parentNode.removeChild(ukur);
+    document.body.appendChild(dok);
+  }
+
+  function binaSekolah(s, dok, ukur) {
+    var nama = medan(s.nama === s.kod ? null : s.nama);
+    var judul = (nama === "-" ? medan(s.kod) : nama) + " (" + medan(s.kod) + ")";
+    var pema = (Array.isArray(s.pemantau) ? s.pemantau : []).map(function (p) {
+      var n = medan(p && p.nama);
+      var t = p && p.telefon ? medan(p.telefon) : "";
+      return t && t !== "-" ? n + " (" + t + ")" : n;
+    });
+    if (!pema.length) pema = ["-"];
+
+    var pelajar = (Array.isArray(s.pelajar) ? s.pelajar : []).slice();
+    pelajar.sort(function (a, b) {
+      return String((a && a.nama) || "").localeCompare(String((b && b.nama) || ""), "ms");
+    });
+
+    var lembarSenarai = [];
+    var lembar = null, tbody = null, nombor = 0;
+
+    function mulaLembar(pertama) {
+      lembar = document.createElement("section");
+      lembar.className = "cetak-lembar";
+      var h = document.createElement("h2");
+      h.className = "cetak-nama-sekolah" + (pertama ? "" : " kecil");
+      h.textContent = pertama ? judul : judul + " — sambungan";
+      lembar.appendChild(h);
+      if (pertama) {
+        var p = document.createElement("p");
+        p.className = "cetak-pemantau";
+        p.textContent = "Pemantau: " + pema.join(" · ");
+        lembar.appendChild(p);
+      }
+      var tbl = document.createElement("table");
+      var cg = document.createElement("colgroup");
+      LEBAR.forEach(function (w) {
+        var c = document.createElement("col");
+        c.style.width = w;
+        cg.appendChild(c);
+      });
+      tbl.appendChild(cg);
+      var thead = document.createElement("thead");
+      var trh = document.createElement("tr");
+      LAJUR.forEach(function (l) {
+        var th = document.createElement("th");
+        th.textContent = l;
+        trh.appendChild(th);
+      });
+      thead.appendChild(trh);
+      tbl.appendChild(thead);
+      tbody = document.createElement("tbody");
+      tbl.appendChild(tbody);
+      lembar.appendChild(tbl);
+      ukur.appendChild(lembar);
+      lembarSenarai.push(lembar);
+    }
+
+    function baris(sel, i) {
+      var tr = document.createElement("tr");
+      var nilai = [String(i), sel.nama, sel.ic, sel.program, sel.opsyen,
+                   sel.elektif, sel.pensyarah_major, sel.pensyarah_minor];
+      nilai.forEach(function (v) {
+        var td = document.createElement("td");
+        td.textContent = medan(v);
+        tr.appendChild(td);
+      });
+      return tr;
+    }
+
+    mulaLembar(true);
+    if (!pelajar.length) {
+      var tr0 = document.createElement("tr");
+      var td0 = document.createElement("td");
+      td0.colSpan = LAJUR.length;
+      td0.textContent = "Tiada pelajar ditempatkan.";
+      tr0.appendChild(td0);
+      tbody.appendChild(tr0);
+    } else {
+      for (var i = 0; i < pelajar.length; i++) {
+        nombor = i + 1;
+        var tr = baris(pelajar[i] || {}, nombor);
+        tbody.appendChild(tr);
+        if (lembar.scrollHeight > HAD_PIKSEL && tbody.rows.length > 1) {
+          tbody.removeChild(tr);
+          mulaLembar(false);
+          tbody.appendChild(tr);
+        }
+      }
+    }
+
+    /* pengaki setiap muka: nama sekolah · Halaman X · tarikh */
+    var jumlah = lembarSenarai.length;
+    lembarSenarai.forEach(function (l, idx) {
+      var kaki = document.createElement("div");
+      kaki.className = "cetak-pengaki";
+      var kiri = document.createElement("span");
+      kiri.textContent = medan(s.nama) === "-" ? medan(s.kod) : medan(s.nama);
+      var tengah = document.createElement("span");
+      tengah.textContent = "Halaman " + (idx + 1) + " daripada " + jumlah;
+      var kanan = document.createElement("span");
+      kanan.textContent = tarikhPanjang();
+      kaki.appendChild(kiri); kaki.appendChild(tengah); kaki.appendChild(kanan);
+      l.appendChild(kaki);
+      if (l.parentNode) l.parentNode.removeChild(l);
+      dok.appendChild(l);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", sediaMenu);
+  } else {
+    sediaMenu();
+  }
+})();
+</script>
+<script>
+/* ===== CETAK v1b: butang Cetak pada bar sisi (tambah sahaja) ===== */
+(function () {
+  function sedia() {
+    var kaki = document.querySelector(".rail-foot");
+    if (!kaki || document.getElementById("cetak-rail")) return;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.id = "cetak-rail";
+    b.className = "btn-quiet cetak-jangan";
+    b.textContent = "Cetak laporan";
+    b.title = "Buka menu Cetak pada tab Pemantau";
+    b.addEventListener("click", function () {
+      var t = document.querySelector('[data-tab="pemantau"]');
+      if (t) t.click();
+      var btn = document.getElementById("cetak-btn");
+      if (btn) btn.click();
+    });
+    kaki.insertBefore(b, kaki.firstChild);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sedia);
+  else sedia();
+})();
+</script>
+<script>
+/* CETAK v1: sembunyikan butang cetak selagi pintu log masuk pentadbir terbuka */
+(function () {
+  var b = document.getElementById("cetak-btn"), p = document.getElementById("pintu");
+  if (!b || !p) return;
+  var nilai = function () {
+    var terkunci = !p.hidden && getComputedStyle(p).display !== "none";
+    b.style.display = terkunci ? "none" : "";
+  };
+  nilai();
+  if (window.MutationObserver) {
+    new MutationObserver(nilai).observe(p, { attributes: true, attributeFilter: ["hidden", "style", "class"] });
+  }
+})();
+</script>
+<script>
+/* KUNCI DATA: kunci pentadbir disimpan dalam pelayar (localStorage), bukan dalam config.js awam */
+(function () {
+  var SIMPAN = "praktikum-kunci-data-v1";
+  var inp = document.getElementById("kunci-input"),
+      btn = document.getElementById("kunci-simpan"),
+      pad = document.getElementById("kunci-padam"),
+      st = document.getElementById("kunci-status");
+  if (!inp || !btn || !st) return;
+  function papar(mesej, ralat) { st.textContent = mesej; st.className = ralat ? "err" : "stat"; }
+  function baca() { try { return localStorage.getItem(SIMPAN) || ""; } catch (e) { return ""; } }
+  function pakai(k) { KUNCI_ADMIN = k || ""; }
+  var sedia = baca();
+  if (sedia) { pakai(sedia); inp.value = sedia; papar("Kunci data dimuatkan daripada pelayar ini."); }
+  else if (KUNCI_ADMIN) { papar("Kunci data diambil daripada config.js."); }
+  else { papar("Kunci data belum ditetapkan — tindakan pentadbir akan gagal.", true); }
+
+  async function uji(k) {
+    papar("Menguji kunci…");
+    try {
+      var r = await fetch(apiURL() + "?aksi=roster&kunci=" + encodeURIComponent(k), {cache:"no-store"});
+      var d = await r.json();
+      if (d && d.ralat) { papar("Kunci ditolak: " + d.ralat, true); return false; }
+      papar("Kunci sah — data pentadbir boleh dibaca.");
+      return true;
+    } catch (e) { papar("Ujian kunci gagal: " + pemSebab(e), true); return false; }
+  }
+  btn.onclick = async function () {
+    var k = inp.value.trim();
+    if (!k) { papar("Tampal kunci dahulu.", true); return; }
+    if (!(await uji(k))) return;
+    pakai(k);
+    try { localStorage.setItem(SIMPAN, k); } catch (e) {}
+    if (typeof muatSekolahAuto === "function" && typeof state === "object" && !state.sekolah.length) await muatSekolahAuto(true);
+    if (typeof muatPenempatanPusat === "function") await muatPenempatanPusat(true);
+    if (typeof muatSenaraiPemantau === "function") await muatSenaraiPemantau();
+  };
+  pad.onclick = function () {
+    try { localStorage.removeItem(SIMPAN); } catch (e) {}
+    pakai((window.KONFIG && window.KONFIG.KUNCI) || "");
+    inp.value = "";
+    papar("Kunci dalam pelayar ini dipadam.", false);
+  };
+})();
+</script>
+<script>
+/* ---------- Rumusan: dashboard perjalanan & cetakan (2026.12.11-5) ---------- */
+const RUM = { penyelia: {}, pemantau: {} };
+let RUM_PASANG = false;
+
+function rumSekolah(kod){ return kod ? (state.sekolah.find(s => s.kod === kod) || null) : null; }
+function rumTeks(v){ return (v == null || v === "") ? "—" : esc(v); }
+function rumPenyeliaUntuk(p){
+  return RUM.penyelia[normIC(p.ic) + "|" + (p.komponen || "")] || { teras: [], elektif: [] };
+}
+function rumPemantauUntuk(p){ return RUM.pemantau[normIC(p.ic)] || []; }
+
+/* Empat peringkat perjalanan praktikum bagi seorang pelajar */
+function rumTahap(p){
+  const pil = (p.pilihan || []).filter(Boolean).length;
+  const pen = rumPenyeliaUntuk(p);
+  const pem = rumPemantauUntuk(p);
+  const s = rumSekolah(p.sekolah);
+  const bil = pen.teras.length + pen.elektif.length;
+  const borang = [...new Set(pem.map(x => x.borang))];
+  return [
+    { nama: "Pilihan sekolah", ok: pil > 0, teks: pil ? pil + " pilihan" : "Belum memilih" },
+    { nama: "Penempatan", ok: !!p.sekolah, teks: p.sekolah ? (s ? s.nama : p.sekolah) : "Belum ditempatkan" },
+    { nama: "Penyelia", ok: bil > 0,
+      teks: bil ? "Major: " + (pen.teras.join(", ") || "—") + (pen.elektif.length ? " · Elektif: " + pen.elektif.join(", ") : "") : "Belum ditetapkan" },
+    { nama: "Pemantauan", ok: pem.length > 0,
+      teks: pem.length ? borang.join(", ") + " (" + pem.length + " rekod)" : "Belum dipantau" }
+  ];
+}
+
+function rumSenarai(){
+  const daerah = nilai("rum-daerah"), sek = nilai("rum-sekolah"), kur = nilai("rum-kursus");
+  const q = normCari(nilai("rum-cari"));
+  return state.pelajar.filter(p => {
+    const s = rumSekolah(p.sekolah);
+    if (daerah && (!s || s.pd !== daerah)) return false;
+    if (sek && p.sekolah !== sek) return false;
+    if (kur && p.komponen !== kur) return false;
+    if (q && !normCari([p.nama, p.ic, p.matrik].join(" ")).includes(q)) return false;
+    return true;
+  }).sort((a, b) => String(a.nama).localeCompare(String(b.nama)));
+}
+
+function rumPenapisTeks(){
+  const bahagian = [["rum-daerah","Daerah"],["rum-sekolah","Sekolah"],["rum-kursus","Kursus"]]
+    .map(([id, t]) => { const v = nilai(id); return v ? t + ": " + v : ""; }).filter(Boolean);
+  const q = nilai("rum-cari").trim();
+  if (q) bahagian.push("Carian: " + q);
+  return bahagian.length ? bahagian.join(" · ") : "Semua pelajar";
+}
+
+async function rumMuatData(){
+  const st = document.getElementById("rum-status");
+  st.textContent = "Memuat data…";
+  const ralat = [];
+  try{
+    const sel = await fetch(uaksiLuar("seliaan_semua") + "&komponen=", {cache:"no-store"}).then(r => r.json());
+    RUM.penyelia = {};
+    if (sel && sel.ralat) ralat.push("penyelia: " + sel.ralat);
+    ((sel && sel.senarai) || []).forEach(r => {
+      const nama = String(r.nama_pensyarah || "").trim();
+      if (!nama) return;
+      const k = normIC(r.ic) + "|" + (r.komponen || "");
+      const o = RUM.penyelia[k] || (RUM.penyelia[k] = { teras: [], elektif: [] });
+      const arr = r.jenis === "ELEKTIF" ? o.elektif : o.teras;
+      if (!arr.includes(nama)) arr.push(nama);
+    });
+  }catch(e){ ralat.push("penyelia: " + e.message); }
+  try{
+    const pem = await pemBaca("pemantau_papan");
+    if (!pem || pem.ralat || !pem.ok) throw new Error((pem && pem.ralat) || "jawapan tidak sah");
+    RUM.pemantau = {};
+    (pem.pelajar || []).forEach(x => {
+      const k = normIC(x.ic);
+      (RUM.pemantau[k] || (RUM.pemantau[k] = [])).push({
+        borang: borangPemantau(x.borang), nama_pemantau: x.nama_pemantau || "",
+        sekolah_nama: x.sekolah_nama || "", tarikh: x.tarikh || ""
+      });
+    });
+  }catch(e){ ralat.push("pemantauan: " + e.message); }
+  st.textContent = ralat.length
+    ? "Sebahagian data gagal: " + ralat.join("; ")
+    : "Dikemas kini " + new Date().toLocaleTimeString("ms-MY", {hour:"2-digit", minute:"2-digit"});
+}
+
+function isiPenapisRumusan(){
+  const isi = (id, pilihan, semua) => {
+    const el = document.getElementById(id); if (!el) return;
+    const semasa = el.value;
+    el.innerHTML = `<option value="">${semua}</option>` +
+      pilihan.map(([nilaiOpt, label]) => `<option value="${esc(nilaiOpt)}">${esc(label)}</option>`).join("");
+    el.value = semasa;
+  };
+  isi("rum-daerah", [...new Set(state.sekolah.map(s => s.pd).filter(Boolean))].sort().map(v => [v, v]), "Semua daerah");
+  isi("rum-sekolah", state.sekolah.filter(s => s.kod).slice().sort((a, b) => a.nama.localeCompare(b.nama))
+      .map(s => [s.kod, s.nama + " (" + s.kod + ")"]), "Semua sekolah");
+  isi("rum-kursus", [...new Set(state.pelajar.map(p => p.komponen).filter(Boolean))].sort().map(v => [v, v]), "Semua kursus");
+}
+
+function rumRingkasan(senarai){
+  const ada = fn => senarai.filter(fn).length;
+  return [
+    ["Pelajar dipaparkan", senarai.length],
+    ["Telah memilih", ada(p => (p.pilihan || []).some(Boolean))],
+    ["Ditempatkan", ada(p => !!p.sekolah)],
+    ["Ada penyelia major", ada(p => rumPenyeliaUntuk(p).teras.length > 0)],
+    ["Telah dipantau", ada(p => rumPemantauUntuk(p).length > 0)],
+    ["Perjalanan lengkap (4/4)", ada(p => rumTahap(p).every(t => t.ok))]
+  ];
+}
+function rumTilesHTML(tiles){
+  return `<div class="rum-tiles">` + tiles.map(([k, v]) => `<div class="rum-tile"><b>${v}</b><span>${k}</span></div>`).join("") + `</div>`;
+}
+function rumSekolahJadualHTML(senarai){
+  const kum = {};
+  senarai.forEach(p => {
+    const k = p.sekolah || "";
+    const s = rumSekolah(k);
+    const o = kum[k] || (kum[k] = { nama: s ? s.nama : "Belum ditempatkan", daerah: s ? s.pd : "—", bil: 0, pen: 0, pem: 0 });
+    o.bil++;
+    if (rumPenyeliaUntuk(p).teras.length) o.pen++;
+    if (rumPemantauUntuk(p).length) o.pem++;
+  });
+  const baris = Object.values(kum).sort((a, b) => a.nama.localeCompare(b.nama))
+    .map(o => `<tr><td>${esc(o.nama)}</td><td>${esc(o.daerah)}</td><td>${o.bil}</td><td>${o.pen}</td><td>${o.pem}</td></tr>`).join("");
+  return `<table><thead><tr><th>Sekolah</th><th>Daerah</th><th>Pelajar</th><th>Ada penyelia major</th><th>Dipantau</th></tr></thead>` +
+         `<tbody>${baris}</tbody></table>`;
+}
+
+function rumLukis(){
+  const senarai = rumSenarai();
+  document.getElementById("rum-dashboard").innerHTML =
+    rumTilesHTML(rumRingkasan(senarai)) +
+    `<div class="panel" style="max-height:30vh">${rumSekolahJadualHTML(senarai)}</div>`;
+  document.querySelector("#rum-tbl tbody").innerHTML = senarai.map(p => {
+    const t = rumTahap(p), siap = t.filter(x => x.ok).length, s = rumSekolah(p.sekolah);
+    const pem = rumPemantauUntuk(p).map(x => x.borang + (x.nama_pemantau ? " (" + x.nama_pemantau + ")" : "")).join("; ");
+    return `<tr>
+      <td><b>${esc(p.nama)}</b><br><span class="help">${esc(p.matrik || "")} · ${esc(p.ic || "")}</span></td>
+      <td>${rumTeks(p.opsyen)}</td><td>${rumTeks(p.komponen)}</td>
+      <td>${s ? esc(s.nama) : '<span class="badge">Belum ditempatkan</span>'}</td>
+      <td>${rumTeks(s ? s.pd : "")}</td>
+      <td>${rumTeks(rumPenyeliaUntuk(p).teras.join(", "))}</td>
+      <td>${rumTeks(pem)}</td>
+      <td><span class="pill">${siap}/4</span></td>
+      <td><button class="btn-quiet" data-rum-ic="${esc(p.ic || "")}">Cetak individu</button></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="9" style="color:var(--muted)">Tiada pelajar sepadan dengan penapis.</td></tr>`;
+  document.getElementById("rum-cetak-info").textContent = senarai.length + " pelajar dalam penapis.";
+}
+
+function rumBahagian(){
+  const o = {};
+  document.querySelectorAll("#rum-pilihan input[data-bahagian]").forEach(c => o[c.dataset.bahagian] = c.checked);
+  return o;
+}
+
+function rumKv(pasangan){
+  return pasangan.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${rumTeks(v)}</td></tr>`).join("");
+}
+
+/* Halaman lengkap satu pelajar, termasuk penyelia dan pemantau */
+function rumCetakHalaman(p, opsi){
+  const s = rumSekolah(p.sekolah), pen = rumPenyeliaUntuk(p), pem = rumPemantauUntuk(p), tahap = rumTahap(p);
+  let h = `<div class="rum-halaman"><h2>${esc(p.nama)}</h2>`;
+  if (opsi.asas) h += `<h3>Maklumat asas</h3><table class="rum-kv">` + rumKv([
+    ["No. KP", p.ic], ["No. matrik", p.matrik], ["No. angka giliran", p.angka], ["Program", p.program],
+    ["Kohort", p.kohort], ["Opsyen", p.opsyen], ["Komponen", p.komponen], ["Kod kursus", p.kod],
+    ["Alamat", p.alamat], ["Telefon", p.telefon]]) + `</table>`;
+  if (opsi.sekolah) h += `<h3>Sekolah penempatan</h3><table class="rum-kv">` + rumKv([
+    ["Sekolah", s ? s.nama : ""], ["Kod sekolah", p.sekolah], ["Daerah", s ? s.pd : ""],
+    ["Jarak dari IPG (km)", p.jarak != null ? p.jarak : ""], ["Kumpulan kenderaan", p.kumpulan],
+    ["Status", LABEL_STATUS[p.status] ? LABEL_STATUS[p.status][1] : (p.status || "")]]) + `</table>`;
+  if (opsi.penyelia) h += `<h3>Penyelia</h3><table class="rum-kv">` + rumKv([
+    ["Penyelia major", pen.teras.join(", ")], ["Penyelia elektif", pen.elektif.join(", ")]]) + `</table>`;
+  if (opsi.pemantau) {
+    h += `<h3>Pemantauan (A-1 / A-2)</h3>`;
+    h += pem.length
+      ? `<table><thead><tr><th>Borang</th><th>Tarikh</th><th>Pemantau</th><th>Sekolah</th></tr></thead><tbody>` +
+        pem.map(x => `<tr><td>${esc(x.borang)}</td><td>${esc(tarikhPemantau(x.tarikh))}</td><td>${rumTeks(x.nama_pemantau)}</td><td>${rumTeks(x.sekolah_nama)}</td></tr>`).join("") +
+        `</tbody></table>`
+      : `<p>Belum dipantau.</p>`;
+  }
+  if (opsi.perjalanan) h += `<h3>Perjalanan praktikum</h3><table><thead><tr><th>Peringkat</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>` +
+    tahap.map(t => `<tr><td>${esc(t.nama)}</td><td>${t.ok ? "Selesai" : "Belum"}</td><td>${esc(t.teks)}</td></tr>`).join("") +
+    `</tbody></table>`;
+  return h + `</div>`;
+}
+
+/* Jadual keseluruhan: lajur mengikut bahagian yang dipilih */
+function rumCetakJadual(senarai, opsi){
+  const kepala = ["Pelajar"], lajur = [p => `<b>${esc(p.nama)}</b><br>${rumTeks(p.matrik)} · ${rumTeks(p.ic)}`];
+  if (opsi.asas) { kepala.push("Opsyen", "Komponen"); lajur.push(p => rumTeks(p.opsyen), p => rumTeks(p.komponen)); }
+  if (opsi.sekolah) { kepala.push("Sekolah", "Daerah"); lajur.push(p => { const s = rumSekolah(p.sekolah); return rumTeks(s ? s.nama : "Belum ditempatkan"); }, p => { const s = rumSekolah(p.sekolah); return rumTeks(s ? s.pd : ""); }); }
+  if (opsi.penyelia) { kepala.push("Penyelia major", "Penyelia elektif"); lajur.push(p => rumTeks(rumPenyeliaUntuk(p).teras.join(", ")), p => rumTeks(rumPenyeliaUntuk(p).elektif.join(", "))); }
+  if (opsi.pemantau) { kepala.push("Pemantauan"); lajur.push(p => rumTeks(rumPemantauUntuk(p).map(x => x.borang + " " + x.nama_pemantau).join("; "))); }
+  if (opsi.perjalanan) { kepala.push("Tahap"); lajur.push(p => rumTahap(p).filter(t => t.ok).length + "/4"); }
+  return `<table><thead><tr>${kepala.map(k => `<th>${esc(k)}</th>`).join("")}</tr></thead><tbody>` +
+    senarai.map(p => `<tr>${lajur.map(f => `<td>${f(p)}</td>`).join("")}</tr>`).join("") + `</tbody></table>`;
+}
+
+function rumBinaCetak(html){
+  const k = document.getElementById("rum-cetak-kawasan");
+  k.innerHTML = `<div class="rum-tajuk"><b>Rumusan Praktikum — Unit Praktikum IPGKDA</b><br>` +
+    `Dicetak ${esc(new Date().toLocaleString("ms-MY"))} · ${esc(rumPenapisTeks())}</div>` + html;
+  window.print();
+}
+
+function rumCetakUtama(){
+  const jenis = nilai("rum-jenis"), opsi = rumBahagian(), senarai = rumSenarai();
+  if (!senarai.length){ alert("Tiada pelajar untuk dicetak dengan penapis ini."); return; }
+  let html;
+  if (jenis === "individu") html = senarai.map(p => rumCetakHalaman(p, opsi)).join("");
+  else if (jenis === "dashboard") html = rumTilesHTML(rumRingkasan(senarai)) + rumSekolahJadualHTML(senarai);
+  else html = rumCetakJadual(senarai, opsi);
+  rumBinaCetak(html);
+}
+
+function rumCetakIndividu(ic){
+  const p = state.pelajar.find(x => normIC(x.ic) === normIC(ic));
+  if (!p) return;
+  rumBinaCetak(rumCetakHalaman(p, rumBahagian()));
+}
+
+function pasangRumusan(){
+  RUM_PASANG = true;
+  const k = document.createElement("div");
+  k.id = "rum-cetak-kawasan";
+  document.body.appendChild(k);
+  ["rum-daerah","rum-sekolah","rum-kursus"].forEach(id => document.getElementById(id).onchange = rumLukis);
+  document.getElementById("rum-cari").oninput = rumLukis;
+  document.getElementById("rum-muat").onclick = async () => { await rumMuatData(); isiPenapisRumusan(); rumLukis(); };
+  document.getElementById("rum-cetak").onclick = rumCetakUtama;
+  document.querySelector("#rum-tbl tbody").onclick = e => {
+    const b = e.target.closest("[data-rum-ic]");
+    if (b) rumCetakIndividu(b.dataset.rumIc);
+  };
+}
+
+async function bukaRumusan(){
+  if (!RUM_PASANG) pasangRumusan();
+  isiPenapisRumusan();
+  await rumMuatData();
+  rumLukis();
+}
 </script>
 </body>
 </html>
