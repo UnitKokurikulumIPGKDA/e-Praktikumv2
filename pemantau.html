@@ -112,6 +112,10 @@
     table.maklumat{table-layout:fixed}
     table.maklumat td{overflow-wrap:break-word}
     table.maklumat input{max-width:100%}
+    /* Telefon: butang permohonan kebenaran khusus mesti kelihatan dan cukup besar untuk disentuh */
+    #status-luar{display:block;margin-top:8px}
+    #status-luar .btn-minta-luar{display:block;width:100%;min-height:44px;margin-top:8px;white-space:normal;text-align:center;line-height:1.25}
+    #status-luar .pill{display:inline-block;margin-top:4px}
   }
   .medan{display:flex;gap:6px;align-items:baseline;padding:4px 0;border-bottom:1px dotted var(--rule-2);min-height:27px}
   .medan .lbl{color:var(--ink-2);min-width:104px;font-weight:600}
@@ -851,11 +855,17 @@ async function bukaBorang(p){
   /* Draf tempatan dipulihkan hanya jika ia lebih baharu daripada rekod yang tersimpan. */
   const draf = bacaDraf(p.ic);
   const dikemas = (d.pemantauan && d.pemantauan.dikemas) ? Date.parse(d.pemantauan.dikemas) : 0;
+  let drafMasa = 0;
   if(draf){
-    if(!dikemas || (draf.masa || 0) > dikemas) pulihDraf(p);
+    if(!dikemas || (draf.masa || 0) > dikemas){ const dipulih = pulihDraf(p); drafMasa = dipulih ? (dipulih.masa || 0) : 0; }
     else buangDraf(p.ic);
   }
   lukisBorang();
+  if(drafMasa){
+    const m = $("msg-simpan");
+    if(m){ m.className = "msg"; m.textContent = "Draf tempatan dipulihkan (disimpan " +
+      ringkasMasa(new Date(drafMasa).toISOString()) + "). Tekan Simpan untuk menghantar semula."; }
+  }
 }
 
 /* ---------------------------------------------------------------
@@ -1099,6 +1109,12 @@ $("zon-isi").addEventListener("input", jadualDraf, true);
 $("zon-isi").addEventListener("click", jadualDraf, true);
 $("zon-isi").addEventListener("change", jadualDraf, true);
 
+/* Butang "Minta kebenaran khusus" berada dalam kad status (di luar #zon-isi) — listener berasingan. */
+(function(){
+  const kad = $("status-luar");
+  if(kad) kad.addEventListener("click", (e) => { if(e.target.closest("[data-minta-luar]")) mintaLuar(); });
+})();
+
 $("zon-isi").addEventListener("input", (e) => {
   const t = e.target;
   const per = t.dataset ? t.dataset.per : "";
@@ -1261,15 +1277,9 @@ let drafTimer = null;
 function jadualDraf(){ clearTimeout(drafTimer); drafTimer = setTimeout(simpanDraf, 400); }
 function pulihDraf(p){
   const d = bacaDraf(p && p.ic);
-  if(!d) return false;
+  if(!d) return null;
   S = d.S;
-  const m = $("msg-simpan");
-  if(m){
-    m.className = "msg";
-    m.textContent = "Draf tempatan dipulihkan (disimpan " +
-      ringkasMasa(new Date(d.masa).toISOString()) + "). Tekan Simpan untuk menghantar semula.";
-  }
-  return true;
+  return d;          /* pemanggil memaparkan mesej selepas borang dilukis */
 }
 
 /* ---- simpan / muat semula ---- */
@@ -1291,12 +1301,14 @@ async function simpan(){
   try{
     const d = await api("pemantauan_simpan", { ic_pemantau: sesi.ic, ic_pelajar: aktif.ic, pemantauan: rekod });
     if(d.ralat){
+      simpanDraf();                        /* data yang diisi KEKAL (tidak dikosongkan) */
       m.className = "msg bad";
       m.innerHTML = esc(d.ralat) +
         (d.jenis === "kedudukan" && g.ralat ? " — " + esc(g.ralat) : "") +
         (d.jenis === "luar_kawasan" ? butangLuar() : "");
       return;
     }
+    buangDraf(aktif.ic);                   /* berjaya disimpan: draf tempatan tidak perlu lagi */
     if(d.pemantauan && d.pemantauan.kemas_kini){
       S.tarikh = d.pemantauan.tarikh || S.tarikh;
     }
@@ -1351,9 +1363,9 @@ async function muatSemula(){
   }
 </style>
 <script>
-/* ===== CETAK v1 — 2026.12.11-3 (tambahan sahaja; id/fungsi sedia ada tidak diubah) ===== */
+/* ===== CETAK v1 — 2026.12.11-4 (tambahan sahaja; id/fungsi sedia ada tidak diubah) ===== */
 (function () {
-  var VERSI_CETAK = "2026.12.11-3";
+  var VERSI_CETAK = "2026.12.11-4";
   var HOS = "header.portal";
   var TAJUK = "Borang Pemantauan Praktikum — IPG Kampus Darulaman";
   function tarikhCetak() {
